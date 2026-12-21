@@ -19,7 +19,7 @@ npm run build            # production build
 - Passwords are never stored in localStorage. Login uses a signed, HTTP-only, SameSite cookie; resume drafts are cached per account and resume in localStorage and synchronized to PostgreSQL.
 - New and reset resumes use the Puneti Hemanth Kumar Reddy starter resume. Resume titles can be renamed in the editor and saved manually or through autosave.
 - Registration confirms the password; email/password changes and account deletion require the current password. Account deletion also removes the account's resumes.
-- Signed-out visitors see a home screen with direct login/signup actions and an animated resume preview.
+- Signed-out visitors see a home screen with direct login/signup actions and an animated resume preview whose sample lines can be highlighted by hover, keyboard focus, or touch.
 - `npm run dev` runs the Vercel API handlers through a Vite development-only middleware, so local login works without a separate Express server or Vercel CLI. Production still uses the Vercel functions in `api/`.
 
 ## Use
