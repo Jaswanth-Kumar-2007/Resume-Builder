@@ -7,6 +7,8 @@ import { AiError, generateJson, improveBullet } from './gemini.js';
 import { buildBlocks } from './blocks.js';
 import { defaultResume, starterResume } from './model.js';
 import { cleanResume } from '../../server/resume.js';
+import { authError } from '../../server/authError.js';
+import { assertSessionConfig } from '../../server/session.js';
 
 const NOW = new Date('2026-06-15');
 const checks = (d, pages = 1) => runChecks(d, pages, NOW);
@@ -82,6 +84,32 @@ describe('resume persistence', () => {
       'Improved response time',
       'Mentored two teammates',
     ]);
+  });
+});
+
+describe('authentication configuration errors', () => {
+  const response = () => ({
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    end(body) { this.body = body; },
+  });
+
+  it('rejects short session secrets before auth writes', () => {
+    const previous = process.env.SESSION_SECRET;
+    process.env.SESSION_SECRET = 'short';
+    try {
+      expect(assertSessionConfig).toThrow(/at least 32 characters/);
+    } finally {
+      if (previous === undefined) delete process.env.SESSION_SECRET;
+      else process.env.SESSION_SECRET = previous;
+    }
+  });
+
+  it('returns safe actionable messages for missing database configuration', () => {
+    const res = response();
+    authError(res, new Error('DATABASE_URL must be configured.'), 'fallback');
+    expect(res.statusCode).toBe(503);
+    expect(JSON.parse(res.body).error).toMatch(/DATABASE_URL/);
   });
 });
 

@@ -5,3 +5,5 @@ src/generated/prisma
 .env.*
 !.env.example
 *.local
+
+.vercel

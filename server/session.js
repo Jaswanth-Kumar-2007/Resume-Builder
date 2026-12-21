@@ -16,6 +16,10 @@ function cookieOptions(maxAge) {
   return `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
 }
 
+export function assertSessionConfig() {
+  signingKey();
+}
+
 export async function setSession(res, userId) {
   const token = await new SignJWT({})
     .setProtectedHeader({ alg: 'HS256' })

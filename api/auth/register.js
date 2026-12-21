@@ -1,8 +1,9 @@
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { json, methodNotAllowed, readJson, sameOrigin } from '../../server/http.js';
+import { authError } from '../../server/authError.js';
 import { getPrisma } from '../../server/prisma.js';
-import { setSession } from '../../server/session.js';
+import { assertSessionConfig, setSession } from '../../server/session.js';
 
 const schema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -17,6 +18,7 @@ export default async function handler(req, res) {
   try {
     const parsed = schema.safeParse(await readJson(req));
     if (!parsed.success) return json(res, 400, { error: parsed.error.issues[0]?.message || 'Check the registration details.' });
+    assertSessionConfig();
     const { name, password } = parsed.data;
     const email = parsed.data.email.toLowerCase();
     if (Buffer.byteLength(password, 'utf8') > 72) return json(res, 400, { error: 'Password must be 72 bytes or fewer.' });
@@ -32,7 +34,6 @@ export default async function handler(req, res) {
   } catch (error) {
     if (error?.code === 'P2002') return json(res, 409, { error: 'An account with this email already exists.' });
     if (error?.statusCode) return json(res, error.statusCode, { error: error.message });
-    console.error('Registration failed:', error);
-    return json(res, 500, { error: 'Could not create the account. Please try again.' });
+    return authError(res, error, 'Could not create the account. Please try again.');
   }
 }

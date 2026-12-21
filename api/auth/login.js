@@ -1,8 +1,9 @@
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { json, methodNotAllowed, readJson, sameOrigin } from '../../server/http.js';
+import { authError } from '../../server/authError.js';
 import { getPrisma } from '../../server/prisma.js';
-import { setSession } from '../../server/session.js';
+import { assertSessionConfig, setSession } from '../../server/session.js';
 
 const schema = z.object({
   email: z.string().trim().email().max(254),
@@ -18,6 +19,7 @@ export default async function handler(req, res) {
     if (!parsed.success) return json(res, 400, { error: 'Enter a valid email and password.' });
     if (Buffer.byteLength(parsed.data.password, 'utf8') > 72) return json(res, 401, { error: 'Invalid email or password.' });
 
+    assertSessionConfig();
     const prisma = await getPrisma();
     const user = await prisma.user.findUnique({
       where: { email: parsed.data.email.toLowerCase() },
@@ -31,7 +33,6 @@ export default async function handler(req, res) {
     return json(res, 200, { user: { id: user.id, name: user.name, email: user.email } });
   } catch (error) {
     if (error?.statusCode) return json(res, error.statusCode, { error: error.message });
-    console.error('Login failed:', error);
-    return json(res, 500, { error: 'Could not sign in. Please try again.' });
+    return authError(res, error, 'Could not sign in. Please try again.');
   }
 }
