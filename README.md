@@ -14,6 +14,7 @@ npm run build            # production build
 - Add `DATABASE_URL`, `DIRECT_URL`, and a randomly generated `SESSION_SECRET` (at least 32 characters) to `.env` locally and to Vercel project environment variables. Keep the existing Gemini key in `.env`; do not commit it.
 - Use the provider's pooled connection string for `DATABASE_URL` when available, and its direct or session-mode connection string for `DIRECT_URL` (not transaction-pool mode). Prisma uses the latter for migrations because migrations need PostgreSQL advisory locks. The runtime Prisma client uses the PostgreSQL driver adapter and a one-connection pool per serverless instance.
 - Prisma 7's generated client uses TypeScript modules directly; `package.json` pins the Vercel runtime to Node.js 24.x, which supports them.
+- `vercel.json` generates the Prisma client during deployment and includes its generated files in the serverless API functions.
 - Apply the included schema migration with `npm run db:migrate`, then deploy. Run migrations against the target database before deploying schema changes.
 - Passwords are never stored in localStorage. Login uses a signed, HTTP-only, SameSite cookie; resume drafts are cached per account and resume in localStorage and synchronized to PostgreSQL.
 - `npm run dev` runs the Vercel API handlers through a Vite development-only middleware, so local login works without a separate Express server or Vercel CLI. Production still uses the Vercel functions in `api/`.
