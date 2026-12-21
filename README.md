@@ -3,7 +3,7 @@
 ```
 npm install
 npm run db:generate
-npm run dev:vercel       # Vercel CLI via npx; serves the Vite site + /api functions
+npm run dev              # Vite UI + local middleware for the /api functions
 npm test                 # unit tests
 npm run build            # production build
 ```
@@ -16,7 +16,7 @@ npm run build            # production build
 - Prisma 7's generated client uses TypeScript modules directly; `package.json` pins the Vercel runtime to Node.js 24.x, which supports them.
 - Apply the included schema migration with `npm run db:migrate`, then deploy. Run migrations against the target database before deploying schema changes.
 - Passwords are never stored in localStorage. Login uses a signed, HTTP-only, SameSite cookie; resume drafts are cached per account and resume in localStorage and synchronized to PostgreSQL.
-- Use `npm run dev` only for the frontend without API routes. For full local auth/database testing, install the Vercel CLI and use `npm run dev:vercel`.
+- `npm run dev` runs the Vercel API handlers through a Vite development-only middleware, so local login works without a separate Express server or Vercel CLI. Production still uses the Vercel functions in `api/`.
 
 ## Use
 - **Edit anywhere:** click any text in the live resume, or use the sidebar (hamburger button opens/closes it).
