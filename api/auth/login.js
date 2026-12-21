@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { json, methodNotAllowed, readJson, sameOrigin } from '../../server/http.js';
-import { prisma } from '../../server/prisma.js';
+import { getPrisma } from '../../server/prisma.js';
 import { setSession } from '../../server/session.js';
 
 const schema = z.object({
@@ -18,6 +18,7 @@ export default async function handler(req, res) {
     if (!parsed.success) return json(res, 400, { error: 'Enter a valid email and password.' });
     if (Buffer.byteLength(parsed.data.password, 'utf8') > 72) return json(res, 401, { error: 'Invalid email or password.' });
 
+    const prisma = await getPrisma();
     const user = await prisma.user.findUnique({
       where: { email: parsed.data.email.toLowerCase() },
       select: { id: true, name: true, email: true, passwordHash: true },

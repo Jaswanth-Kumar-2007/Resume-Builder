@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { json, methodNotAllowed, readJson, sameOrigin } from '../server/http.js';
-import { prisma } from '../server/prisma.js';
+import { getPrisma } from '../server/prisma.js';
 import { cleanResume, resumeTitle } from '../server/resume.js';
 import { sessionUserId } from '../server/session.js';
 
@@ -13,6 +13,7 @@ export default async function handler(req, res) {
   try {
     const userId = await sessionUserId(req);
     if (!userId) return json(res, 401, { error: 'Sign in to access your resumes.' });
+    const prisma = await getPrisma();
 
     if (req.method === 'GET') {
       const resumes = await prisma.resume.findMany({

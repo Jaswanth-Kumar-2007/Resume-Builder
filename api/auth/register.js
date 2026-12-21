@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { json, methodNotAllowed, readJson, sameOrigin } from '../../server/http.js';
-import { prisma } from '../../server/prisma.js';
+import { getPrisma } from '../../server/prisma.js';
 import { setSession } from '../../server/session.js';
 
 const schema = z.object({
@@ -22,6 +22,7 @@ export default async function handler(req, res) {
     if (Buffer.byteLength(password, 'utf8') > 72) return json(res, 400, { error: 'Password must be 72 bytes or fewer.' });
 
     const passwordHash = await bcrypt.hash(password, 12);
+    const prisma = await getPrisma();
     const user = await prisma.user.create({
       data: { name, email, passwordHash },
       select: { id: true, name: true, email: true },

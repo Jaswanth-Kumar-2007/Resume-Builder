@@ -1,5 +1,5 @@
 import { json, methodNotAllowed } from '../../server/http.js';
-import { prisma } from '../../server/prisma.js';
+import { getPrisma } from '../../server/prisma.js';
 import { sessionUserId } from '../../server/session.js';
 
 export default async function handler(req, res) {
@@ -7,6 +7,7 @@ export default async function handler(req, res) {
   try {
     const userId = await sessionUserId(req);
     if (!userId) return json(res, 401, { error: 'Not signed in.' });
+    const prisma = await getPrisma();
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, name: true, email: true },
