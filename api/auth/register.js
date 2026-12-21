@@ -9,6 +9,10 @@ const schema = z.object({
   name: z.string().trim().min(1).max(120),
   email: z.string().trim().email().max(254),
   password: z.string().min(12).max(72),
+  confirmPassword: z.string().min(12).max(72),
+}).refine((value) => value.password === value.confirmPassword, {
+  message: 'Passwords do not match.',
+  path: ['confirmPassword'],
 });
 
 export default async function handler(req, res) {

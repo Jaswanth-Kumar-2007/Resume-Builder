@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import AuthScreen from './components/AuthScreen.jsx';
 import Dashboard from './components/Dashboard.jsx';
+import HomeScreen from './components/HomeScreen.jsx';
 import ResumeWorkspace from './components/ResumeWorkspace.jsx';
 import { api } from './lib/api.js';
-import { starterResume } from './lib/model.js';
+import { defaultResume } from './lib/model.js';
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [activeResume, setActiveResume] = useState(null);
   const [resumes, setResumes] = useState([]);
   const [phase, setPhase] = useState('checking');
+  const [authMode, setAuthMode] = useState('home');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -40,10 +42,7 @@ export default function App() {
   async function createResume() {
     setError('');
     setLoading(true);
-    const content = starterResume();
-    content.profile.name = user.name;
-    content.profile.email = user.email;
-    content.profile.phone = '';
+    const content = defaultResume();
     try {
       const { resume } = await api('/api/resumes', {
         method: 'POST',
@@ -81,6 +80,7 @@ export default function App() {
       setActiveResume(null);
       setResumes([]);
       setUser(null);
+      setAuthMode('home');
       try {
         Object.keys(localStorage).filter((key) => key.startsWith(`resume-builder:v5:${user.id}:`))
           .forEach((key) => localStorage.removeItem(key));
@@ -89,6 +89,33 @@ export default function App() {
       }
     } catch (requestError) {
       setError(requestError.message);
+    }
+  }
+
+  async function updateAccount(changes) {
+    const { user: updatedUser } = await api('/api/auth/account', {
+      method: 'PATCH',
+      body: JSON.stringify(changes),
+    });
+    setUser(updatedUser);
+    return updatedUser;
+  }
+
+  async function deleteAccount(password) {
+    await api('/api/auth/account', {
+      method: 'DELETE',
+      body: JSON.stringify({ currentPassword: password }),
+    });
+    const accountId = user.id;
+    setActiveResume(null);
+    setResumes([]);
+    setUser(null);
+    setAuthMode('home');
+    try {
+      Object.keys(localStorage).filter((key) => key.startsWith(`resume-builder:v5:${accountId}:`))
+        .forEach((key) => localStorage.removeItem(key));
+    } catch (storageError) {
+      console.error('Could not clear local resume caches after account deletion:', storageError);
     }
   }
 
@@ -115,7 +142,15 @@ export default function App() {
       </main>
     );
   }
-  if (!user) return <AuthScreen onAuthenticated={(authenticatedUser) => { setUser(authenticatedUser); setPhase('ready'); }} />;
+  if (!user && authMode === 'home') {
+    return <HomeScreen onLogin={() => setAuthMode('login')} onSignup={() => setAuthMode('register')} />;
+  }
+  if (!user) {
+    return (
+      <AuthScreen initialMode={authMode} onBack={() => setAuthMode('home')}
+        onAuthenticated={(authenticatedUser) => { setUser(authenticatedUser); setPhase('ready'); setAuthMode('home'); }} />
+    );
+  }
   if (activeResume) return <ResumeWorkspace user={user} resume={activeResume} onExit={returnToDashboard} />;
   return (
     <Dashboard
@@ -127,6 +162,8 @@ export default function App() {
       onOpen={setActiveResume}
       onDelete={deleteResume}
       onLogout={signOut}
+      onUpdateAccount={updateAccount}
+      onDeleteAccount={deleteAccount}
     />
   );
 }

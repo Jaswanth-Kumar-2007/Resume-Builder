@@ -103,53 +103,7 @@ const B = (text) => newBullet(text);
 const sec = (type, title, items) => ({ id: uid(), type, title, visible: true, items: items.map((i) => ({ id: uid(), ...i })) });
 
 export function starterResume() {
-  return {
-    profile: {
-      name: 'Your Name',
-      phone: '+00 0000000000',
-      email: 'you@example.com',
-      location: 'City, Country',
-      links: [
-        newLink('LinkedIn', 'https://linkedin.com/in/your-handle'),
-        newLink('GitHub', 'https://github.com/your-handle'),
-      ],
-    },
-    sections: [
-      sec('education', 'Education', [
-        { school: 'University Name', date: '2022 - 2026', degree: 'Bachelor of Technology in Computer Science & Engineering', score: 'CGPA: 0.00/10', location: '' },
-      ]),
-      sec('experience', 'Work Experience', [
-        { role: 'Software Engineer', org: 'Company Name', date: "Jun'26 – Present", location: '', tech: 'React, Node.js, PostgreSQL', bullets: [
-          B('Led development of **a customer-facing feature**, delivering it **2 weeks ahead of schedule** for **10,000+ users**.'),
-          B('Reduced **page load time by 40%** by introducing **caching** and **code splitting**.'),
-        ] },
-        { role: 'Software Engineering Intern', org: 'Company Name', date: "Jun'25 – Aug'25", location: '', tech: 'Python, Docker, Git', bullets: [
-          B('Built **an internal tool** that automated **a manual workflow**, saving the team **5+ hours per week**.'),
-          B('Wrote **unit and integration tests**, raising coverage from **55% to 85%**.'),
-        ] },
-      ]),
-      sec('projects', 'Projects', [
-        { name: 'Project Name', date: '', tech: 'React, Express, MongoDB', links: [newLink('GitHub', 'https://github.com/your-handle/project')], bullets: [
-          B('Built **a full-stack web application** that lets users **do something useful**, with **authentication** and a **REST API**.'),
-          B('Deployed with **Docker** and **CI/CD**, serving **500+ monthly users**.'),
-        ] },
-      ]),
-      sec('skills', 'Skills', [
-        { label: 'Programming Languages', value: 'Python, Java, JavaScript, C++, SQL' },
-        { label: 'Frameworks & Libraries', value: 'React.js, Node.js, Express.js, Redux' },
-        { label: 'Databases', value: 'PostgreSQL, MySQL, MongoDB' },
-        { label: 'Tools & Platforms', value: 'Git, GitHub, Docker, Linux, VS Code' },
-      ]),
-      sec('list', 'Awards and Achievements', [
-        { text: 'Ranked **top 5%** in **a national coding contest** among **10,000+ participants**.', date: '' },
-        { text: 'Received **an academic excellence award** for the highest CGPA in the batch.', date: '' },
-      ]),
-      sec('list', 'Positions of Responsibility', [
-        { text: '**Lead** @Club Name, Technical Community of the University', date: 'Sep 2024 - Present' },
-      ]),
-    ],
-    settings: defaultSettings(),
-  };
+  return defaultResume();
 }
 
 // Current content: Hemanth's resume (placeholder profile URLs must be replaced with real ones).

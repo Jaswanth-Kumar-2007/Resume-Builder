@@ -61,9 +61,10 @@ function ChecksPanel({ checks }) {
   );
 }
 
-export default function ResumeEditor({ account, resumeId, initialContent, onExit }) {
+export default function ResumeEditor({ account, resumeId, initialContent, initialTitle, onExit }) {
   const cacheKey = `resume-builder:v5:${account.id}:${resumeId}`;
   const { data, set: setData, undo, redo, canUndo, canRedo } = useHistory(() => load(initialContent));
+  const [title, setTitle] = useState(initialTitle || `${account.name}'s resume`);
   const [tab, setTab] = useState('content');
   const [jd, setJd] = useState(() => { try { return localStorage.getItem(JD_KEY) || ''; } catch { return ''; } });
   const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_Q).matches);
@@ -81,6 +82,7 @@ export default function ResumeEditor({ account, resumeId, initialContent, onExit
   const [saveRetry, setSaveRetry] = useState(0);
   const saveVersion = useRef(0);
   const saveQueue = useRef(Promise.resolve());
+  const autosaveTimer = useRef(null);
   const paneRef = useRef(null);
   const pageRef = useRef(null);
   const fileRef = useRef(null);
@@ -88,29 +90,46 @@ export default function ResumeEditor({ account, resumeId, initialContent, onExit
   const pg = PAGES[settings.pageSize];
   const pageW = pg.w * PX;
 
+  const queueSave = (content, resumeTitle, version) => {
+    const operation = saveQueue.current.catch(() => {}).then(() => api(`/api/resume/${encodeURIComponent(resumeId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ title: resumeTitle.trim() || 'Untitled resume', content }),
+    }));
+    saveQueue.current = operation;
+    return operation.then(() => {
+      if (saveVersion.current === version) {
+        save(cacheKey, JSON.stringify({ content, pending: false }));
+        setSyncState('saved');
+      }
+      return true;
+    }).catch((error) => {
+      if (saveVersion.current === version) {
+        setSyncState('error');
+        setSyncError(error.message);
+      }
+      return false;
+    });
+  };
+
+  const saveNow = async () => {
+    clearTimeout(autosaveTimer.current);
+    const version = ++saveVersion.current;
+    save(cacheKey, JSON.stringify({ content: data, pending: true }));
+    setSyncState('saving');
+    setSyncError('');
+    return queueSave(data, title, version);
+  };
+
   useEffect(() => {
     const version = ++saveVersion.current;
     save(cacheKey, JSON.stringify({ content: data, pending: true }));
     setSyncState('saving');
     setSyncError('');
-    const timer = setTimeout(() => {
-      saveQueue.current = saveQueue.current.catch(() => {}).then(() => api(`/api/resume/${encodeURIComponent(resumeId)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ title: data.profile.name || 'Untitled resume', content: data }),
-      })).then(() => {
-        if (saveVersion.current === version) {
-          save(cacheKey, JSON.stringify({ content: data, pending: false }));
-          setSyncState('saved');
-        }
-      }).catch((error) => {
-        if (saveVersion.current === version) {
-          setSyncState('error');
-          setSyncError(error.message);
-        }
-      });
+    autosaveTimer.current = setTimeout(() => {
+      queueSave(data, title, version);
     }, 650);
-    return () => clearTimeout(timer);
-  }, [cacheKey, data, resumeId, saveRetry]);
+    return () => clearTimeout(autosaveTimer.current);
+  }, [cacheKey, data, title, resumeId, saveRetry]);
   useEffect(() => { save(JD_KEY, jd); }, [jd]);
   useEffect(() => { save('resume-builder:sidebar', sidebar ? 'open' : 'closed'); }, [sidebar]);
   useEffect(() => {
@@ -143,20 +162,7 @@ export default function ResumeEditor({ account, resumeId, initialContent, onExit
   const setSettings = (p) => setData({ ...data, settings: { ...settings, ...p } });
 
   const saveAndExit = async () => {
-    setSyncState('saving');
-    save(cacheKey, JSON.stringify({ content: data, pending: true }));
-    try {
-      await saveQueue.current.catch(() => {});
-      await api(`/api/resume/${encodeURIComponent(resumeId)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ title: data.profile.name || 'Untitled resume', content: data }),
-      });
-      save(cacheKey, JSON.stringify({ content: data, pending: false }));
-      onExit();
-    } catch (error) {
-      setSyncState('error');
-      setSyncError(error.message);
-    }
+    if (await saveNow()) onExit();
   };
 
   const addSkill = (name) => {
@@ -190,7 +196,7 @@ export default function ResumeEditor({ account, resumeId, initialContent, onExit
   const print = () => {
     if (!guardErrors()) return;
     const prev = document.title;
-    document.title = `${(data.profile.name || 'Resume').trim().replace(/\s+/g, '_')}_Resume`;
+    document.title = `${(title || data.profile.name || 'Resume').trim().replace(/\s+/g, '_')}_Resume`;
     const restore = () => { document.title = prev; window.removeEventListener('afterprint', restore); };
     window.addEventListener('afterprint', restore);
     window.print();
@@ -216,7 +222,7 @@ export default function ResumeEditor({ account, resumeId, initialContent, onExit
   };
   const reset = (e) => {
     closeMenu(e);
-    if (confirm('Replace everything with the generic starter template? You can undo this.')) setData(starterResume());
+    if (confirm('Replace everything with Puneti Hemanth Kumar Reddy’s resume template? You can undo this.')) setData(starterResume());
   };
 
   return (
@@ -251,7 +257,7 @@ export default function ResumeEditor({ account, resumeId, initialContent, onExit
                 <button onClick={exportJson}>Export backup (.json)</button>
                 <button onClick={(e) => { closeMenu(e); fileRef.current.click(); }}>Import backup (.json)</button>
                 <hr />
-                <button onClick={reset}>Load generic starter template</button>
+                <button onClick={reset}>Load Puneti Hemanth Kumar Reddy template</button>
               </div>
             </details>
             <details className="menu info">
@@ -280,6 +286,16 @@ export default function ResumeEditor({ account, resumeId, initialContent, onExit
             </button>
           </div>
         </header>
+
+        <div className="resume-actionbar">
+          <label className="resume-title-control">
+            <span>Resume name</span>
+            <input aria-label="Resume name" value={title} maxLength={120}
+              onChange={(event) => setTitle(event.target.value)}
+              onBlur={() => setTitle((current) => current.trim() || 'Untitled resume')} />
+          </label>
+          <button className="btn primary" type="button" onClick={saveNow}>Save</button>
+        </div>
 
         <main className="main">
           <aside className={`editor ${sidebar ? '' : 'collapsed'}`}>

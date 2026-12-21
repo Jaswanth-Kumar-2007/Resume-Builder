@@ -9,6 +9,7 @@ import { defaultResume, starterResume } from './model.js';
 import { cleanResume } from '../../server/resume.js';
 import { authError } from '../../server/authError.js';
 import { assertSessionConfig } from '../../server/session.js';
+import registerHandler from '../../api/auth/register.js';
 
 const NOW = new Date('2026-06-15');
 const checks = (d, pages = 1) => runChecks(d, pages, NOW);
@@ -40,6 +41,7 @@ describe('history', () => {
     for (let i = 1; i <= 150; i++) h = commit(h, i, i * 10000);
     expect(h.past.length).toBe(100);
   });
+
 });
 
 describe('sanitize', () => {
@@ -72,6 +74,14 @@ describe('sanitize', () => {
 });
 
 describe('resume persistence', () => {
+  it('uses Puneti Hemanth Kumar Reddy as the starter and reset resume', () => {
+    const resume = starterResume();
+    expect(resume.profile.name).toBe('Puneti Hemanth Kumar Reddy');
+    expect(resume.profile.email).toBe('punetihemanth@iitbhilai.ac.in');
+    expect(resume.sections.find((section) => section.type === 'education').items[0].school)
+      .toBe('Indian Institute of Technology Bhilai');
+  });
+
   it('preserves variable experience bullet lists in JSON resume content', () => {
     const resume = defaultResume();
     const experience = resume.sections.find((section) => section.type === 'experience').items[0];
@@ -110,6 +120,18 @@ describe('authentication configuration errors', () => {
     authError(res, new Error('DATABASE_URL must be configured.'), 'fallback');
     expect(res.statusCode).toBe(503);
     expect(JSON.parse(res.body).error).toMatch(/DATABASE_URL/);
+  });
+
+  it('rejects registration when password confirmation does not match', async () => {
+    const res = response();
+    await registerHandler({
+      method: 'POST',
+      headers: { origin: 'https://app.example', host: 'app.example' },
+      body: { name: 'Test User', email: 'test@example.com', password: 'a-long-password', confirmPassword: 'a-different-password' },
+    }, res);
+
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).error).toMatch(/passwords do not match/i);
   });
 });
 

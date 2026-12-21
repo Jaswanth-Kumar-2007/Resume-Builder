@@ -38,5 +38,6 @@ export default function ResumeWorkspace({ user, resume, onExit }) {
     );
   }
   if (!content) return <main className="account-shell"><p className="muted">Opening your resume…</p></main>;
-  return <ResumeEditor key={`${user.id}:${resume.id}`} account={user} resumeId={resume.id} initialContent={content} onExit={onExit} />;
+  return <ResumeEditor key={`${user.id}:${resume.id}`} account={user} resumeId={resume.id} initialTitle={resume.title}
+    initialContent={content} onExit={onExit} />;
 }

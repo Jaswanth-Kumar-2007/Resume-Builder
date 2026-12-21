@@ -1,17 +1,38 @@
+import { useState } from 'react';
+import AccountSettings from './AccountSettings.jsx';
+
 function formatDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-export default function Dashboard({ user, resumes, loading, error, onCreate, onOpen, onDelete, onLogout }) {
+export default function Dashboard({
+  user, resumes, loading, error, onCreate, onOpen, onDelete, onLogout, onUpdateAccount, onDeleteAccount,
+}) {
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  function openSettings(event) {
+    event.currentTarget.closest('details')?.removeAttribute('open');
+    setSettingsOpen(true);
+  }
+
   return (
     <main className="dashboard">
       <header className="dashboard-nav">
         <div className="auth-brand"><span className="logo">R</span><span>Resume Builder</span></div>
-        <div className="account-menu">
-          <span className="account-name">{user.name}</span>
-          <button className="btn small" onClick={onLogout}>Sign out</button>
-        </div>
+        <details className="profile-menu">
+          <summary className="profile-avatar" aria-label="Open account menu" title={user.name}>
+            {(user.name?.trim()?.[0] || user.email?.[0] || '?').toUpperCase()}
+          </summary>
+          <div className="profile-popover">
+            <div className="profile-popover-user">
+              <b>{user.name}</b>
+              <span>{user.email}</span>
+            </div>
+            <button onClick={openSettings}>Account settings</button>
+            <button onClick={onLogout}>Sign out</button>
+          </div>
+        </details>
       </header>
       <section className="dashboard-content">
         <div className="dashboard-heading">
@@ -46,6 +67,10 @@ export default function Dashboard({ user, resumes, loading, error, onCreate, onO
         </div>
         <p className="dashboard-footnote">Drafts are cached in this browser and synced to your account when connected.</p>
       </section>
+      {settingsOpen && (
+        <AccountSettings user={user} onClose={() => setSettingsOpen(false)}
+          onUpdate={onUpdateAccount} onDelete={onDeleteAccount} />
+      )}
     </main>
   );
 }
