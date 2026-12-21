@@ -1,0 +1,72 @@
+/* Resume document (single "Modern" template). Everything is in em so font-size scales the page. */
+.resume {
+  font-family: 'CMU Serif', 'Latin Modern Roman', 'Computer Modern', 'Times New Roman', serif;
+  color: #000;
+  line-height: calc(1.2 * var(--ls, 1));
+  text-align: left;
+}
+.resume * { box-sizing: border-box; }
+.resume a { color: inherit; text-decoration: underline; text-underline-offset: 0.12em; }
+.resume b { font-weight: 700; }
+.resume i { font-style: italic; }
+.resume ul { margin: 0.05em 0 0; padding-left: 1.5em; list-style: none; }
+.resume li { padding-left: 0.1em; }
+/* real "•" character (extracted as text by ATS parsers). No positioning: positioned
+   elements are painted later in the PDF and would scramble the text reading order. */
+.resume li::before { content: '•'; display: inline-block; width: 1.05em; margin-left: -1.15em; margin-right: 0.1em; }
+.resume .row { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+.resume .row .l { min-width: 0; }
+.resume .row .r { white-space: nowrap; text-align: right; flex-shrink: 0; padding-right: 0.12em; }
+.resume .ico { width: 0.95em; height: 0.95em; vertical-align: -0.1em; margin-right: 0.3em; }
+.resume .item { break-inside: avoid; margin-bottom: 0.3em; }
+.resume .item:last-child { margin-bottom: 0; }
+.resume .r-sec h2 { break-after: avoid; }
+
+.r-head { text-align: center; margin-bottom: 0.3em; }
+.r-head h1 { margin: 0; font-weight: 400; font-size: 2.55em; line-height: 1.15; letter-spacing: 0.03em; }
+.r-head .cap { font-size: 1em; }
+.r-head .sc { font-size: 0.8em; }
+.contact { font-size: 0.88em; margin-top: 0.1em; }
+.c-item { margin: 0 0.3em; white-space: nowrap; }
+
+.r-sec { margin-top: calc(0.4em * var(--sg, 1)); }
+.r-sec h2 {
+  font-weight: 400; font-size: 1.55em; margin: 0 0 0.2em; line-height: 1.25;
+  border-bottom: 0.06em solid #000; padding-bottom: 0.02em;
+}
+.sub { margin-bottom: 0.1em; }
+.tech { font-weight: 700; font-style: italic; font-size: 0.86em; }
+.pname { font-size: 1.2em; }
+.plink { margin-left: 1.4em; }
+.plink:first-child { margin-left: 0; }
+.pdate { margin-left: 1.4em; }
+.skills li { margin-bottom: 0.2em; }
+.plist li { display: flex; margin-bottom: 0.2em; }
+.plist li::before { flex: none; margin-right: 0; }
+.plist .l { flex: 1; min-width: 0; }
+.plist .r { white-space: nowrap; flex-shrink: 0; margin-left: 1em; padding-right: 0.12em; }
+
+/* ---------- inline editing (screen only) ---------- */
+.ed { cursor: text; border-radius: 3px; }
+.ed:hover { background: rgba(59, 91, 219, 0.1); outline: 1px dashed rgba(59, 91, 219, 0.55); outline-offset: 1px; }
+.ed.editing {
+  background: #fff; outline: 2px solid #3b5bdb; outline-offset: 1px; white-space: pre-wrap; display: inline;
+  box-shadow: 0 0 0 4px rgba(59, 91, 219, 0.15);
+}
+.ph { color: #9aa1ad; font-style: italic; font-weight: 400; }
+@media screen { .resume li { position: relative; } }
+.bx { display: none; position: absolute; right: -0.2em; top: -0.2em; gap: 2px; z-index: 3; }
+li:hover > .bx { display: inline-flex; }
+.bx button, .bx-add {
+  font: 600 12px/1 system-ui, sans-serif; width: 20px; height: 20px; border-radius: 5px; cursor: pointer;
+  border: 1px solid #c9cfdb; background: #fff; color: #3b5bdb; padding: 0;
+}
+.bx button:last-child { color: #d6336c; }
+.bx button:hover, .bx-add:hover { background: #edf1ff; }
+.bx-add { width: auto; padding: 0 8px; height: 22px; margin-left: -1em; }
+li.empty::before { color: #c4c9d4; }
+
+@media print {
+  .ph, .bx, .bx-add, li.empty { display: none !important; }
+  .ed:hover { background: none; outline: none; }
+}

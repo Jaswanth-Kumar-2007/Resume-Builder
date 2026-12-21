@@ -1,0 +1,181 @@
+import { describe, expect, it, vi } from 'vitest';
+import { commit, initHistory, redo, undo } from './history.js';
+import { safeHref, safeUrl, sanitizeResume } from './sanitize.js';
+import { analyze, extractTerms } from './match.js';
+import { runChecks } from './checks.js';
+import { AiError, generateJson, improveBullet } from './gemini.js';
+import { buildBlocks } from './blocks.js';
+import { defaultResume, starterResume } from './model.js';
+import { cleanResume } from '../../server/resume.js';
+
+const NOW = new Date('2026-06-15');
+const checks = (d, pages = 1) => runChecks(d, pages, NOW);
+const has = (list, level, re) => list.some((c) => c.level === level && re.test(c.text));
+
+describe('history', () => {
+  it('undoes and redoes', () => {
+    let h = initHistory('a');
+    h = commit(h, 'b', 1000);
+    h = commit(h, 'c', 5000);
+    expect(h.present).toBe('c');
+    h = undo(h); expect(h.present).toBe('b');
+    h = undo(h); expect(h.present).toBe('a');
+    expect(undo(h)).toBe(h);
+    h = redo(h); expect(h.present).toBe('b');
+    h = commit(h, 'x', 9000); // new edit clears redo
+    expect(h.future).toEqual([]);
+  });
+  it('merges rapid edits into one undo step', () => {
+    let h = initHistory(0);
+    h = commit(h, 1, 1000);
+    h = commit(h, 2, 1100);
+    h = commit(h, 3, 1200);
+    expect(h.past).toEqual([0]);
+    expect(undo(h).present).toBe(0);
+  });
+  it('caps the stack', () => {
+    let h = initHistory(0);
+    for (let i = 1; i <= 150; i++) h = commit(h, i, i * 10000);
+    expect(h.past.length).toBe(100);
+  });
+});
+
+describe('sanitize', () => {
+  it('blocks dangerous URL schemes', () => {
+    expect(safeUrl('javascript:alert(1)')).toBe('');
+    expect(safeUrl('  DATA:text/html,x')).toBe('');
+    expect(safeHref('github.com/a')).toBe('https://github.com/a');
+    expect(safeHref('mailto:a@b.co')).toBe('mailto:a@b.co');
+    expect(safeHref('ftp://x')).toBeUndefined();
+  });
+  it('rejects non-resumes and cleans bad input', () => {
+    expect(sanitizeResume(null)).toBeNull();
+    expect(sanitizeResume({ profile: {}, sections: 'x' })).toBeNull();
+    const dirty = { profile: { name: 5, links: [{ label: 'x', url: 'javascript:1' }] }, settings: { fontSize: 999, pageSize: 'weird' },
+      sections: [{ type: 'bogus' }, { type: 'skills', title: 'S', items: [{ label: 'L', value: 'V', evil: 1 }] }] };
+    const c = sanitizeResume(dirty);
+    expect(c.profile.name).toBe('');
+    expect(c.profile.links[0].url).toBe('');
+    expect(c.settings.fontSize).toBe(13);
+    expect(c.settings.pageSize).toBe('letter');
+    expect(c.sections).toHaveLength(1);
+    expect(c.sections[0].items[0].evil).toBeUndefined();
+  });
+  it('round-trips the default resume', () => {
+    const d = defaultResume();
+    const c = sanitizeResume(JSON.parse(JSON.stringify(d)));
+    expect(c.sections.length).toBe(d.sections.length);
+    expect(c.profile.name).toBe(d.profile.name);
+  });
+});
+
+describe('resume persistence', () => {
+  it('preserves variable experience bullet lists in JSON resume content', () => {
+    const resume = defaultResume();
+    const experience = resume.sections.find((section) => section.type === 'experience').items[0];
+    experience.bullets = [{ text: 'Built the first feature' }, { text: 'Improved response time' }, { text: 'Mentored two teammates' }];
+
+    const saved = cleanResume(resume);
+    const savedExperience = saved.sections.find((section) => section.type === 'experience').items[0];
+    expect(savedExperience.bullets.map((bullet) => bullet.text)).toEqual([
+      'Built the first feature',
+      'Improved response time',
+      'Mentored two teammates',
+    ]);
+  });
+});
+
+describe('job match', () => {
+  const jd = 'We need a React and TypeScript engineer. Experience with Docker, Kubernetes, CI/CD and Python. React is essential. Go to market. C++ a plus.';
+  it('extracts known terms with aliases and no false "Go"', () => {
+    const names = extractTerms(jd).map((t) => t.name);
+    expect(names).toEqual(expect.arrayContaining(['React', 'TypeScript', 'Docker', 'Kubernetes', 'CI/CD', 'Python', 'C++']));
+    expect(names).not.toContain('Go');
+    expect(names).not.toContain('Java'); // not matched inside JavaScript-like words
+  });
+  it('does not match Java inside JavaScript', () => {
+    expect(extractTerms('We use JavaScript daily').map((t) => t.name)).toEqual(['JavaScript']);
+  });
+  it('scores coverage', () => {
+    const r = analyze(defaultResume(), extractTerms(jd));
+    const by = Object.fromEntries(r.rows.map((x) => [x.name, x.status]));
+    expect(by.React).toBe('strong');
+    expect(by.TypeScript).toBe('missing');
+    expect(r.score).toBeGreaterThan(0);
+    expect(r.score).toBeLessThan(100);
+  });
+  it('custom (AI) terms are matched too', () => {
+    const r = analyze(defaultResume(), [{ name: 'Retrieval-Augmented Generation' }, { name: 'Quantum Basket Weaving' }]);
+    expect(r.rows.map((x) => x.status)).toEqual(['skills-only', 'missing']);
+  });
+});
+
+describe('ATS checks', () => {
+  it('flags placeholders on the starter template', () => {
+    expect(has(checks(starterResume()), 'error', /placeholder/i)).toBe(true);
+  });
+  it('flags bad email, phone, urls and dates', () => {
+    const d = defaultResume();
+    d.profile.email = 'nope'; d.profile.phone = '12';
+    d.profile.links[0].url = 'not a url';
+    d.sections[4].items[0].text = 'x'; // keep structure valid
+    d.sections.find((s) => s.type === 'list').items[0].date = 'Sep 2024 - May 2024';
+    const c = checks(d);
+    expect(has(c, 'error', /valid email/)).toBe(true);
+    expect(has(c, 'warn', /valid phone/)).toBe(true);
+    expect(has(c, 'error', /not a valid URL/)).toBe(true);
+    expect(has(c, 'error', /ends before it starts/)).toBe(true);
+  });
+  it('flags weak writing', () => {
+    const d = defaultResume();
+    const exp = d.sections.find((s) => s.type === 'experience').items[0];
+    exp.bullets = [{ id: 'a', text: 'Responsible for the backend' }, { id: 'b', text: 'I improved my team speed a lot' },
+      { id: 'c', text: 'Built a thing that does stuff for users every day and more' }, { id: 'd', text: 'Built a thing that does stuff for users every day and more' }];
+    const c = checks(d);
+    expect(has(c, 'warn', /weak phrases/)).toBe(true);
+    expect(has(c, 'warn', /first-person/)).toBe(true);
+    expect(has(c, 'warn', /duplicated/)).toBe(true);
+  });
+  it('flags future start dates and multi-page', () => {
+    const d = defaultResume();
+    d.sections.find((s) => s.type === 'experience').items[0].date = "Jun'28 – Present";
+    expect(has(checks(d), 'warn', /starts in the future/)).toBe(true);
+    expect(has(checks(d, 2), 'warn', /2 pages/)).toBe(true);
+  });
+});
+
+describe('blocks (export model)', () => {
+  it('skips empty rows and keeps order', () => {
+    const d = defaultResume();
+    const b = buildBlocks(d);
+    expect(b.name).toBe(d.profile.name);
+    expect(b.sections.map((s) => s.title)).toEqual(d.sections.map((s) => s.title));
+    expect(b.contacts.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('gemini client', () => {
+  const cfg = { key: 'test-key', model: 'm' };
+  const okResp = (obj) => ({ ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: typeof obj === 'string' ? obj : JSON.stringify(obj) }] } }] }) });
+  it('sends the key in a header, not the URL', async () => {
+    const f = vi.fn().mockResolvedValue(okResp({ a: 1 }));
+    await generateJson({ system: 's', prompt: 'p', config: cfg, fetchImpl: f });
+    const [url, init] = f.mock.calls[0];
+    expect(url).not.toContain('test-key');
+    expect(init.headers['x-goog-api-key']).toBe('test-key');
+  });
+  it('parses JSON wrapped in code fences', async () => {
+    const f = vi.fn().mockResolvedValue(okResp('```json\n{"x": 2}\n```'));
+    expect(await generateJson({ system: 's', prompt: 'p', config: cfg, fetchImpl: f })).toEqual({ x: 2 });
+  });
+  it('maps errors without leaking the key', async () => {
+    const f = vi.fn().mockResolvedValue({ ok: false, status: 429, json: async () => ({}) });
+    await expect(generateJson({ system: 's', prompt: 'p', config: cfg, fetchImpl: f })).rejects.toThrow(/Rate limit/);
+    await expect(generateJson({ system: 's', prompt: 'p', config: { key: '', model: 'm' } })).rejects.toBeInstanceOf(AiError);
+  });
+  it('normalises bullet options', async () => {
+    const f = vi.fn().mockResolvedValue(okResp({ options: [{ text: ' Built **X** ', why: 'clear' }, { text: '' }, 7] }));
+    const out = await improveBullet({ text: 't' }, { config: cfg, fetchImpl: f });
+    expect(out).toEqual([{ text: 'Built **X**', why: 'clear' }]);
+  });
+});

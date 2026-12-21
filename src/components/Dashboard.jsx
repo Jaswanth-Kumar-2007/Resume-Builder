@@ -1,0 +1,51 @@
+function formatDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+export default function Dashboard({ user, resumes, loading, error, onCreate, onOpen, onDelete, onLogout }) {
+  return (
+    <main className="dashboard">
+      <header className="dashboard-nav">
+        <div className="auth-brand"><span className="logo">R</span><span>Resume Builder</span></div>
+        <div className="account-menu">
+          <span className="account-name">{user.name}</span>
+          <button className="btn small" onClick={onLogout}>Sign out</button>
+        </div>
+      </header>
+      <section className="dashboard-content">
+        <div className="dashboard-heading">
+          <div>
+            <p className="auth-eyebrow">YOUR WORKSPACE</p>
+            <h1>Good to see you, {user.name.split(/\s+/)[0]}</h1>
+            <p className="auth-subtitle">Pick up where you left off or start a fresh resume.</p>
+          </div>
+          <button className="btn primary" onClick={onCreate} disabled={loading}>＋ New resume</button>
+        </div>
+        {error && <p className="err" role="alert">{error}</p>}
+        <div className="resume-grid">
+          {loading && <p className="muted">Loading your resumes…</p>}
+          {!loading && !error && !resumes.length && (
+            <div className="empty-resumes">
+              <div className="empty-icon" aria-hidden="true">▤</div>
+              <h2>Your workspace is ready</h2>
+              <p>Create your first resume and your changes will be saved to your account.</p>
+              <button className="btn primary" onClick={onCreate}>Create your first resume</button>
+            </div>
+          )}
+          {!loading && resumes.map((resume) => (
+            <article className="resume-card" key={resume.id}>
+              <button className="resume-card-open" onClick={() => onOpen(resume)} aria-label={`Open ${resume.title}`}>
+                <span className="resume-card-icon" aria-hidden="true">R</span>
+                <span className="resume-card-title">{resume.title}</span>
+                <span className="resume-card-date">Updated {formatDate(resume.updatedAt)}</span>
+              </button>
+              <button className="icon-btn resume-delete" onClick={() => onDelete(resume)} aria-label={`Delete ${resume.title}`} title="Delete resume">×</button>
+            </article>
+          ))}
+        </div>
+        <p className="dashboard-footnote">Drafts are cached in this browser and synced to your account when connected.</p>
+      </section>
+    </main>
+  );
+}
