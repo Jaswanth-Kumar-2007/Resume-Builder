@@ -65,7 +65,7 @@ export default function AccountSettings({ user, onClose, onUpdate, onDelete }) {
   }
 
   return (
-    <div className="modal-back" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose(); }}>
+    <div className="modal-back account-back" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose(); }}>
       <section className="modal account-modal" role="dialog" aria-modal="true" aria-labelledby="account-settings-title">
         {deleteMode ? (
           <>
