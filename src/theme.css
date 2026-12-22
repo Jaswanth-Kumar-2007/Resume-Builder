@@ -87,9 +87,8 @@ input:focus, textarea:focus, select:focus { outline: 3px solid #e0e2ff; border-c
 
 /* 3D tilt: restrained */
 .tilt-stage { perspective: 1200px; display: grid; place-items: center; position: relative; }
-.tilt-card { position: relative; transform-style: preserve-3d; transition: transform .25s ease-out;
-  transform: rotateX(var(--rx, 3deg)) rotateY(var(--ry, -8deg)); animation: tilt-idle 10s ease-in-out infinite; }
-.tilt-stage.is-active .tilt-card { animation: none; }
+.tilt-card { position: relative; transform-style: preserve-3d; will-change: transform;
+  transform: rotateX(var(--rx, 3deg)) rotateY(var(--ry, -8deg)); }
 .tilt-card .resume-preview { transform: translateZ(24px); border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow-lg); background: #fff; }
 .tilt-layer { position: absolute; inset: 0; border-radius: 14px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-md); }
 .tilt-layer.l1 { transform: translateZ(-24px) translate(14px, 12px); background: #eef0ff; }
@@ -106,7 +105,7 @@ input:focus, textarea:focus, select:focus { outline: 3px solid #e0e2ff; border-c
 @keyframes pop-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
-@media (max-width: 760px) { .tilt-layer.l2 { display: none; } .tilt-card { --rx: 2deg; --ry: -4deg; animation: none; } }
+@media (max-width: 760px) { .tilt-layer.l2 { display: none; } .tilt-card { transform: rotateX(2deg) rotateY(-4deg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print { body { background: #fff !important; } }
 
@@ -188,3 +187,31 @@ input:focus, textarea:focus, select:focus { outline: 3px solid #e0e2ff; border-c
 [data-theme='dark'] .gauge-bar { background: #232733; }
 [data-theme='dark'] .crash { background: var(--panel); }
 @media print { :root[data-theme='dark'] body { background: #fff !important; } }
+
+/* ---------- smoothness layer ---------- */
+:root { --t: .18s; }
+.btn, .pill, .icon-btn, .tabs button, .menu-pop button, .profile-popover button, .chip, .resume-selectable, .password-toggle, .burger,
+input, textarea, select, .card, .topbar, .editor, .preview-info, .auth-card, .resume-card, .job-card, .jobs-panel {
+  transition-property: background-color, border-color, color, box-shadow, transform, opacity;
+  transition-duration: var(--t); transition-timing-function: var(--ease);
+}
+/* theme switch crossfade */
+html.theme-fade, html.theme-fade * { transition: background-color .35s ease, border-color .35s ease, color .35s ease, box-shadow .35s ease !important; }
+/* popovers glide in */
+.menu[open] > .menu-pop, .profile-menu[open] > .profile-popover { animation: pop-in .18s var(--ease) both; transform-origin: top right; }
+/* screens fade in on change */
+#root > * { animation: screen-in .35s var(--ease) both; }
+@keyframes screen-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* only animate with the GPU */
+.resume-card, .job-card, .job-assistant-toggle, .tour-card, .modal, .resume-float-chip { will-change: transform; backface-visibility: hidden; }
+.resume-float-chip { animation: chip-float 5s ease-in-out infinite; }
+@keyframes chip-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -6px, 0); } }
+.tabs button { position: relative; }
+.tabs button::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transition: transform .25s var(--ease); }
+.tabs button.on::after { transform: scaleX(1); }
+.tabs button.on { border-bottom-color: transparent; }
+.gauge-bar i { transition: width .6s var(--ease); }
+.checks li, .opt { animation: rise .3s var(--ease) both; }
+.job-cards .job-card { animation: rise .4s var(--ease) both; }
+.job-cards .job-card:nth-child(2) { animation-delay: .04s; } .job-cards .job-card:nth-child(3) { animation-delay: .08s; }
+.job-cards .job-card:nth-child(4) { animation-delay: .12s; } .job-cards .job-card:nth-child(n+5) { animation-delay: .16s; }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ThemeToggle from './ThemeToggle.jsx';
 
 function SelectableLine({ id, selectedLine, onSelect, className = '', children }) {
@@ -15,23 +15,47 @@ function SelectableLine({ id, selectedLine, onSelect, className = '', children }
 export default function HomeScreen({ onLogin, onSignup }) {
   const [selectedLine, setSelectedLine] = useState('');
   const stage = useRef(null);
-  const [active, setActive] = useState(false);
 
-  // Card follows the pointer in 3D; falls back to the idle sway when the pointer leaves.
-  const tilt = (event) => {
-    const box = stage.current?.getBoundingClientRect();
-    if (!box) return;
-    const x = (event.clientX - box.left) / box.width - 0.5;
-    const y = (event.clientY - box.top) / box.height - 0.5;
-    stage.current.style.setProperty('--ry', `${(x * 24).toFixed(1)}deg`);
-    stage.current.style.setProperty('--rx', `${(-y * 18).toFixed(1)}deg`);
-    setActive(true);
-  };
-  const untilt = () => {
-    stage.current?.style.removeProperty('--ry');
-    stage.current?.style.removeProperty('--rx');
-    setActive(false);
-  };
+  // One rAF loop eases the card toward its target (pointer position, or a slow idle sway),
+  // so motion never jumps between modes and only runs while the page is visible.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return undefined;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cur = { x: -8, y: 3 };
+    const target = { x: -8, y: 3 };
+    let pointer = false;
+    let raf = 0;
+    const frame = (t) => {
+      if (!pointer) { target.x = -8 + Math.sin(t / 2400) * 12; target.y = 3 + Math.cos(t / 3100) * 4; }
+      cur.x += (target.x - cur.x) * 0.08;
+      cur.y += (target.y - cur.y) * 0.08;
+      el.style.setProperty('--ry', `${cur.x.toFixed(2)}deg`);
+      el.style.setProperty('--rx', `${cur.y.toFixed(2)}deg`);
+      raf = requestAnimationFrame(frame);
+    };
+    const move = (e) => {
+      const box = el.getBoundingClientRect();
+      target.x = ((e.clientX - box.left) / box.width - 0.5) * 22;
+      target.y = -((e.clientY - box.top) / box.height - 0.5) * 16;
+      pointer = true;
+    };
+    const leave = () => { pointer = false; };
+    const visibility = () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden && !reduce) raf = requestAnimationFrame(frame);
+    };
+    el.addEventListener('pointermove', move, { passive: true });
+    el.addEventListener('pointerleave', leave);
+    document.addEventListener('visibilitychange', visibility);
+    visibility();
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerleave', leave);
+      document.removeEventListener('visibilitychange', visibility);
+    };
+  }, []);
 
   return (
     <main className="landing">
@@ -64,7 +88,7 @@ export default function HomeScreen({ onLogin, onSignup }) {
 
         <div className="landing-visual">
           <div className="landing-glow" aria-hidden="true" />
-          <div className={`tilt-stage${active ? ' is-active' : ''}`} ref={stage} onPointerMove={tilt} onPointerLeave={untilt}>
+          <div className="tilt-stage" ref={stage}>
           <div className="tilt-card">
           <span className="tilt-layer l2" aria-hidden="true" />
           <span className="tilt-layer l1" aria-hidden="true" />

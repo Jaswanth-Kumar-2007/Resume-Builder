@@ -8,6 +8,10 @@ export function currentTheme() {
 }
 
 export function applyTheme(theme) {
+  const root = document.documentElement;
+  root.classList.add('theme-fade');
+  clearTimeout(applyTheme.t);
+  applyTheme.t = setTimeout(() => root.classList.remove('theme-fade'), 450);
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
   try { localStorage.setItem(KEY, theme); } catch { /* ignore */ }
