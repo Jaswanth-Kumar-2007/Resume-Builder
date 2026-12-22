@@ -10,6 +10,7 @@ import { cleanResume } from '../../server/resume.js';
 import { authError } from '../../server/authError.js';
 import { assertSessionConfig } from '../../server/session.js';
 import { normalizeArbeitnow, normalizeJobicy } from '../../server/jobs.js';
+import { exportFileName } from './exporters.jsx';
 import registerHandler from '../../api/auth/register.js';
 import jobsHandler from '../../api/jobs.js';
 
@@ -254,6 +255,14 @@ describe('blocks (export model)', () => {
     expect(b.name).toBe(d.profile.name);
     expect(b.sections.map((s) => s.title)).toEqual(d.sections.map((s) => s.title));
     expect(b.contacts.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('PDF export filename', () => {
+  it('uses the saved resume title and falls back safely when it is blank', () => {
+    const data = { profile: { name: 'Puneti Hemanth Kumar Reddy' } };
+    expect(exportFileName(data, 'pdf', 'Frontend Resume')).toBe('Frontend_Resume.pdf');
+    expect(exportFileName(data, 'pdf', '  ')).toBe('Puneti_Hemanth_Kumar_Reddy_Resume.pdf');
   });
 });
 

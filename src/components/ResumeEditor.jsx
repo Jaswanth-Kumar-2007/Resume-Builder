@@ -184,7 +184,7 @@ export default function ResumeEditor({ account, resumeId, initialContent, initia
     if (busy || !guardErrors()) return;
     setBusy(kind);
     try {
-      if (kind === 'pdf') await downloadPdf(data);
+      if (kind === 'pdf') await downloadPdf(data, title);
       else await downloadDocx(data);
     } catch (e) {
       console.error(e);
