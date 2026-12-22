@@ -5,6 +5,8 @@ const routes = new Map([
   ['/api/auth/logout', '/api/auth/logout.js'],
   ['/api/auth/me', '/api/auth/me.js'],
   ['/api/auth/register', '/api/auth/register.js'],
+  ['/api/jobs', '/api/jobs.js'],
+  ['/api/jobs/chat', '/api/jobs/chat.js'],
   ['/api/resumes', '/api/resumes.js'],
 ]);
 

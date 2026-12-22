@@ -235,7 +235,7 @@ export default function ResumeEditor({ account, resumeId, initialContent, initia
           <button className="burger" onClick={() => setSidebar(!sidebar)} aria-label={sidebar ? 'Close sidebar' : 'Open sidebar'} aria-expanded={sidebar} title={sidebar ? 'Close sidebar' : 'Open sidebar'}>
             <span /><span /><span />
           </button>
-          <div className="brand"><span className="logo">R</span><span className="brand-name">Resume Builder</span></div>
+          <div className="brand"><span className="logo logo-image"><img src="/hiring.png" alt="" /></span><span className="brand-name">Resume Builder</span></div>
           <div className="status">
             <span className={`pill ${pages > 1 ? 'warn' : 'ok'}`}>{pages} page{pages > 1 ? 's' : ''}</span>
             {syncState === 'error'

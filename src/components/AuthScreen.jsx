@@ -36,7 +36,7 @@ export default function AuthScreen({ initialMode = 'login', onBack, onAuthentica
     <main className="account-shell">
       <section className="auth-card">
         <button className="auth-home-link" type="button" onClick={onBack}>← Home</button>
-        <div className="auth-brand"><span className="logo">R</span><span>Resume Builder</span></div>
+        <div className="auth-brand"><span className="logo logo-image"><img src="/hiring.png" alt="" /></span><span>Resume Builder</span></div>
         <p className="auth-eyebrow">{register ? 'YOUR NEXT CHAPTER STARTS HERE' : 'WELCOME BACK'}</p>
         <h1>{register ? 'Create your account' : 'Sign in to your workspace'}</h1>
         <p className="auth-subtitle">Build, save, and manage your resumes in one place.</p>

@@ -21,6 +21,8 @@ h3 { margin: 0 0 10px; font-size: 14px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -.01em; }
 .logo { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: #fff; font-weight: 800;
   background: linear-gradient(135deg, #5c7cfa, #3b5bdb); }
+.logo.logo-image { overflow: hidden; padding: 3px; border: 1px solid #e6e9f1; background: #fff; }
+.logo.logo-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .status { display: flex; gap: 8px; flex: 1; }
 .pill { font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 99px; border: 0; background: #eceff4; color: var(--muted); }
 button.pill { cursor: pointer; }
@@ -391,4 +393,74 @@ code { background: #eef0f5; padding: 1px 5px; border-radius: 4px; font-size: 12p
   .topbar { gap: 5px; }
   .topbar .status { flex: 1; }
   .topbar .status .pill { padding: 4px 7px; }
+}
+.jobs-panel { margin-top: 44px; padding: 22px; border: 1px solid #e4e6f4; border-radius: 20px; background: #fff; box-shadow: 0 12px 36px rgba(48, 58, 112, .06); }
+.jobs-panel-head { position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 132px; margin: -22px -22px 20px; padding: 24px 28px; border-radius: 20px 20px 0 0; color: #fff; background: linear-gradient(115deg, #4263eb, #7048e8 58%, #b84dce); }
+.jobs-panel-head::after { position: absolute; width: 180px; height: 180px; right: 12%; top: -110px; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; box-shadow: 0 0 0 20px rgba(255,255,255,.06), 0 0 0 42px rgba(255,255,255,.04); content: ''; }
+.jobs-panel-head h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 27px); letter-spacing: -.03em; }
+.jobs-panel-head p:last-child { margin: 0; max-width: 540px; color: rgba(255,255,255,.82); font-size: 13px; line-height: 1.5; }
+.jobs-eyebrow { margin: 0; color: #e8eaff; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.jobs-head-decoration { z-index: 1; display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid rgba(255,255,255,.25); border-radius: 17px; background: rgba(255,255,255,.14); font-size: 27px; }
+.job-search-form { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(160px, .7fr) auto; gap: 12px; align-items: end; }
+.job-search-input { display: flex; flex-direction: column; gap: 5px; }
+.job-search-input > span { color: #606a80; font-size: 11px; font-weight: 700; }
+.job-search-input input { min-height: 40px; }
+.jobs-results-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 24px 0 12px; }
+.jobs-results-heading h3 { margin: 0; font-size: 14px; }
+.jobs-results-heading > span { color: var(--muted); font-size: 11px; }
+.job-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.job-card { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 15px; border: 1px solid #e8eaf2; border-radius: 13px; background: linear-gradient(145deg, #fff, #fafaff); transition: transform .16s, box-shadow .16s, border-color .16s; }
+.job-card:hover { transform: translateY(-2px); border-color: #c3ccff; box-shadow: 0 9px 22px rgba(48, 58, 112, .09); }
+.job-card-top { display: flex; align-items: center; gap: 7px; }
+.job-source, .job-remote { padding: 4px 8px; border-radius: 99px; background: #fff2df; color: #9c5700; font-size: 10px; font-weight: 750; }
+.job-source-jobicy { background: #e9eaff; color: #5040bc; }
+.job-remote { background: #e5f7ef; color: #24804e; }
+.job-card h4 { margin: 12px 0 5px; font-size: 15px; line-height: 1.35; }
+.job-company { margin: 0; color: #5e687b; font-size: 12px; }
+.job-company span { padding: 0 3px; color: #a0a6b3; }
+.job-summary { display: -webkit-box; overflow: hidden; margin: 10px 0 0; color: #667085; font-size: 12px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.job-meta, .job-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.job-meta span, .job-tags span { padding: 4px 7px; border-radius: 6px; background: #f0f2f8; color: #586176; font-size: 10px; }
+.job-tags span { background: #f1ecff; color: #6841b8; }
+.job-open-link { display: inline-flex; gap: 6px; align-items: center; margin-top: auto; padding-top: 14px; color: #4a52c4; font-size: 12px; font-weight: 750; text-decoration: none; }
+.job-open-link:hover { text-decoration: underline; }
+.jobs-warning, .jobs-empty { margin: 8px 0; color: var(--muted); font-size: 12px; }
+.jobs-warning { color: var(--warn); }
+.jobs-attribution { margin: 16px 0 0; color: #777f91; font-size: 10px; line-height: 1.5; }
+.jobs-attribution a { color: #5157b7; font-weight: 700; }
+.job-assistant { position: fixed; z-index: 90; right: 24px; bottom: 22px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.job-assistant-toggle { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 99px; background: linear-gradient(115deg, #4263eb, #7846df); color: #fff; box-shadow: 0 10px 25px rgba(66, 75, 186, .35); cursor: pointer; font-size: 13px; font-weight: 750; }
+.job-assistant-toggle:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.job-assistant-toggle span { font-size: 19px; line-height: 1; }
+.job-chat-panel { width: min(390px, calc(100vw - 28px)); height: min(560px, calc(100dvh - 100px)); display: flex; flex-direction: column; overflow: hidden; border: 1px solid #e1e4ee; border-radius: 17px; background: #fff; box-shadow: 0 18px 55px rgba(25, 32, 75, .2); }
+.job-chat-header { display: flex; align-items: center; gap: 10px; padding: 14px; color: #fff; background: linear-gradient(115deg, #4263eb, #7846df); }
+.job-chat-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: rgba(255,255,255,.17); font-size: 18px; }
+.job-chat-header h2 { margin: 0; font-size: 14px; }
+.job-chat-header p { margin: 3px 0 0; color: rgba(255,255,255,.8); font-size: 10px; }
+.job-chat-close { margin-left: auto; border: 0; background: none; color: #fff; cursor: pointer; font-size: 24px; line-height: 1; }
+.job-chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #fafaff; }
+.job-chat-welcome, .job-chat-message { max-width: 90%; margin: 0; padding: 10px 12px; border: 1px solid #e7e9f2; border-radius: 12px; background: #fff; color: #41495a; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+.job-chat-message.user { align-self: flex-end; border-color: #d7ddff; background: #eef0ff; color: #353d72; }
+.job-chat-message p { margin: 0; }
+.job-chat-thinking { margin: 0; color: var(--muted); font-size: 11px; }
+.job-chat-matches { display: flex; flex-direction: column; gap: 5px; margin-top: 9px; }
+.job-chat-matches > b { margin-bottom: 2px; color: #676f82; font-size: 10px; }
+.job-chat-matches a { display: flex; flex-direction: column; gap: 2px; padding: 7px 8px; border: 1px solid #ececf4; border-radius: 8px; color: #434ba8; text-decoration: none; }
+.job-chat-matches a:hover { background: #f4f3ff; }
+.job-chat-matches a span { font-size: 10px; font-weight: 700; }
+.job-chat-matches a small { color: var(--muted); font-size: 9px; }
+.job-chat-error { margin: 0; padding: 7px 12px; color: var(--err); background: var(--err-bg); font-size: 10px; }
+.job-chat-form { display: flex; align-items: flex-end; gap: 7px; padding: 10px; border-top: 1px solid #ececf2; }
+.job-chat-form textarea { min-height: 40px; max-height: 90px; font-size: 11px; }
+.job-chat-form .btn { padding: 9px 12px; }
+.job-chat-note { margin: 0; padding: 0 10px 9px; color: #858b99; font-size: 9px; }
+@media (max-width: 680px) {
+  .jobs-panel { margin-top: 30px; padding: 15px; }
+  .jobs-panel-head { min-height: 120px; margin: -15px -15px 16px; padding: 19px; }
+  .job-search-form { grid-template-columns: 1fr; }
+  .job-search-form .btn { width: 100%; }
+  .job-assistant { right: 14px; bottom: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .job-card, .job-assistant-toggle { transition: none; }
 }

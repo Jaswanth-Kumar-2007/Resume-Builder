@@ -17,7 +17,7 @@ export default function HomeScreen({ onLogin, onSignup }) {
   return (
     <main className="landing">
       <header className="landing-nav">
-        <div className="auth-brand"><span className="logo">R</span><span>Resume Builder</span></div>
+        <div className="auth-brand"><span className="logo logo-image"><img src="/hiring.png" alt="" /></span><span>Resume Builder</span></div>
         <nav className="landing-nav-actions" aria-label="Account">
           <button className="btn" onClick={onLogin}>Log in</button>
           <button className="btn primary" onClick={onSignup}>Sign up</button>

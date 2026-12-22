@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import AccountSettings from './AccountSettings.jsx';
+import JobAssistant from './JobAssistant.jsx';
+import JobSearchPanel from './JobSearchPanel.jsx';
 
 function formatDate(value) {
   const date = new Date(value);
@@ -19,7 +21,7 @@ export default function Dashboard({
   return (
     <main className="dashboard">
       <header className="dashboard-nav">
-        <div className="auth-brand"><span className="logo">R</span><span>Resume Builder</span></div>
+        <div className="auth-brand"><span className="logo logo-image"><img src="/hiring.png" alt="" /></span><span>Resume Builder</span></div>
         <details className="profile-menu">
           <summary className="profile-avatar" aria-label="Open account menu" title={user.name}>
             {(user.name?.trim()?.[0] || user.email?.[0] || '?').toUpperCase()}
@@ -65,8 +67,10 @@ export default function Dashboard({
             </article>
           ))}
         </div>
+        <JobSearchPanel />
         <p className="dashboard-footnote">Drafts are cached in this browser and synced to your account when connected.</p>
       </section>
+      <JobAssistant />
       {settingsOpen && (
         <AccountSettings user={user} onClose={() => setSettingsOpen(false)}
           onUpdate={onUpdateAccount} onDelete={onDeleteAccount} />

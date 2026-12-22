@@ -31,15 +31,19 @@ npm run build            # production build
 - **Job match tab:** paste a job description to see covered / missing keywords. With a Gemini key you also get smarter keyword extraction, tailoring tips and a full AI review.
 - **✨ on a bullet:** asks Gemini for 3 stronger rewrites (never invents facts; check everything).
 - **ATS tab:** submission checks (placeholders, dates, contact format, weak wording, duplicates, page count, skills coverage…).
+- The dashboard includes job search from the public Jobicy and Arbeitnow feeds, with links and source attribution on each listing. Jobicy's public no-key feed is used; its optional paid key is deliberately not sent. Arbeitnow's public API does not require a key. Results are cached briefly per server instance, and availability/coverage depends on each provider.
+- The floating job assistant uses the authenticated `/api/jobs/chat` endpoint and sends only the conversation plus a small selection of job listing details to Gemini; resume contents are not included. It uses `VITE_GEMINI_API_KEY` and `VITE_GEMINI_MODEL` from the server environment. No admin panel is provided; update deployment environment variables in Vercel settings.
 
 ## Gemini / AI
-Put the key in `.env` (never committed, see `.gitignore`):
+Put the key in `.env` locally and in Vercel's server environment (never commit it, see `.gitignore`):
 ```
 VITE_GEMINI_API_KEY=your_key
 # VITE_GEMINI_MODEL=gemini-2.5-flash
 ```
-Restart `npm run dev` after editing `.env`. Resume text is sent to Google only when you press an AI button, after a one-time confirmation.
-**Vite embeds `VITE_*` values in the built JavaScript**, so don't deploy a public site with a real key in it — for that, call Gemini from your own backend.
+Restart `npm run dev` after editing `.env`. Resume text is sent to Google only when you press an AI button, after a one-time confirmation. The floating job assistant calls Gemini from the authenticated backend and does not send resume content.
+**Important:** existing resume AI actions still call Gemini directly from the browser, and Vite embeds `VITE_*` values in the built JavaScript. Restrict the key with provider-side quotas/referrer controls, and migrate those existing AI actions to the backend before deploying with a key that must remain private.
+
+The hiring icon is served from `public/hiring.png`. The resume image kept for local reference is ignored by Git and is not included in the deployed site.
 
 ## Code map
 `src/lib/` model, checks (ATS), match (job matcher), gemini, sanitize, history (undo), blocks/docx/exporters ·

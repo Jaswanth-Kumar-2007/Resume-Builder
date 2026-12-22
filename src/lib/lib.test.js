@@ -9,7 +9,9 @@ import { defaultResume, starterResume } from './model.js';
 import { cleanResume } from '../../server/resume.js';
 import { authError } from '../../server/authError.js';
 import { assertSessionConfig } from '../../server/session.js';
+import { normalizeArbeitnow, normalizeJobicy } from '../../server/jobs.js';
 import registerHandler from '../../api/auth/register.js';
+import jobsHandler from '../../api/jobs.js';
 
 const NOW = new Date('2026-06-15');
 const checks = (d, pages = 1) => runChecks(d, pages, NOW);
@@ -132,6 +134,57 @@ describe('authentication configuration errors', () => {
 
     expect(res.statusCode).toBe(400);
     expect(JSON.parse(res.body).error).toMatch(/passwords do not match/i);
+  });
+});
+
+describe('job feed integration', () => {
+  it('normalizes Jobicy listings and removes markup', () => {
+    const job = normalizeJobicy({
+      id: 123,
+      url: 'https://jobicy.com/jobs/123',
+      jobTitle: 'Frontend Engineer',
+      companyName: 'Example Co',
+      jobGeo: 'Worldwide',
+      jobType: ['Full-Time'],
+      jobExcerpt: '<p>Build <b>accessible</b> interfaces.</p>',
+      jobIndustry: ['Technology'],
+      salaryMin: null,
+      salaryMax: null,
+    });
+
+    expect(job.summary).toBe('Build accessible interfaces.');
+    expect(job.salary).toBe('');
+    expect(job.source).toBe('Jobicy');
+    expect(normalizeJobicy({ id: 1, url: 'http://jobicy.com/job', jobTitle: 'Unsafe URL' })).toBeNull();
+  });
+
+  it('normalizes escaped Arbeitnow descriptions and timestamps', () => {
+    const job = normalizeArbeitnow({
+      slug: 'engineer-role',
+      url: 'https://www.arbeitnow.com/view/engineer-role',
+      title: 'Software Engineer',
+      company_name: 'Example GmbH',
+      description: '&lt;p&gt;Build reliable&nbsp;systems&lt;/p&gt;',
+      remote: true,
+      tags: ['Engineering'],
+      created_at: 1710000000,
+    });
+
+    expect(job.summary).toBe('Build reliable systems');
+    expect(job.remote).toBe(true);
+    expect(job.postedAt).toBe(new Date(1710000000 * 1000).toISOString());
+  });
+
+  it('requires an authenticated session for job search', async () => {
+    const res = {
+      headers: {},
+      setHeader(name, value) { this.headers[name] = value; },
+      end(body) { this.body = body; },
+    };
+    await jobsHandler({ method: 'GET', headers: {}, query: {} }, res);
+
+    expect(res.statusCode).toBe(401);
+    expect(JSON.parse(res.body).error).toMatch(/sign in/i);
   });
 });
 
