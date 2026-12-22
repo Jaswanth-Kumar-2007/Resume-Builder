@@ -285,6 +285,12 @@ describe('gemini client', () => {
     await expect(generateJson({ system: 's', prompt: 'p', config: cfg, fetchImpl: f })).rejects.toThrow(/Rate limit/);
     await expect(generateJson({ system: 's', prompt: 'p', config: { key: '', model: 'm' } })).rejects.toBeInstanceOf(AiError);
   });
+  it('uses the authenticated backend proxy when no key is configured', async () => {
+    const f = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ text: '{"ok":1}' }) });
+    expect(await generateJson({ system: 's', prompt: 'p', config: { key: '', proxy: '/api/ai' }, fetchImpl: f })).toEqual({ ok: 1 });
+    expect(f.mock.calls[0][0]).toBe('/api/ai');
+    expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ system: 's', prompt: 'p' });
+  });
   it('normalises bullet options', async () => {
     const f = vi.fn().mockResolvedValue(okResp({ options: [{ text: ' Built **X** ', why: 'clear' }, { text: '' }, 7] }));
     const out = await improveBullet({ text: 't' }, { config: cfg, fetchImpl: f });

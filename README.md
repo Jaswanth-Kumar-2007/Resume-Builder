@@ -37,11 +37,10 @@ npm run build            # production build
 ## Gemini / AI
 Put the key in `.env` locally and in Vercel's server environment (never commit it, see `.gitignore`):
 ```
-VITE_GEMINI_API_KEY=your_key
-# VITE_GEMINI_MODEL=gemini-2.5-flash
+GEMINI_API_KEY=your_key
+# GEMINI_MODEL=gemini-2.5-flash
 ```
-Restart `npm run dev` after editing `.env`. Resume text is sent to Google only when you press an AI button, after a one-time confirmation. The floating job assistant calls Gemini from the authenticated backend and does not send resume content.
-**Important:** existing resume AI actions still call Gemini directly from the browser, and Vite embeds `VITE_*` values in the built JavaScript. Restrict the key with provider-side quotas/referrer controls, and migrate those existing AI actions to the backend before deploying with a key that must remain private.
+(`VITE_GEMINI_API_KEY` / `VITE_GEMINI_MODEL` are still read server-side as fallbacks.) All AI actions go through the authenticated, rate-limited `/api/ai` and `/api/jobs/chat` routes, so the key is never shipped to the browser. Remove any `VITE_` copy of the key from deployment environments. Resume text is sent to Google only when you press an AI button, after a one-time confirmation.
 
 The hiring icon is served from `public/hiring.png`. The resume image kept for local reference is ignored by Git and is not included in the deployed site.
 

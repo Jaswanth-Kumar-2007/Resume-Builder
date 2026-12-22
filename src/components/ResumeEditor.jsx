@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Editor from './Editor.jsx';
 import Resume from './Resume.jsx';
 import JobMatch from './JobMatch.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
+import Tour, { EDITOR_TOUR, tourSeen } from './Tour.jsx';
 import { AiProvider } from './AiContext.jsx';
 import { defaultSettings, starterResume } from '../lib/model.js';
 import { runChecks } from '../lib/checks.js';
@@ -69,9 +71,11 @@ export default function ResumeEditor({ account, resumeId, initialContent, initia
   const [jd, setJd] = useState(() => { try { return localStorage.getItem(JD_KEY) || ''; } catch { return ''; } });
   const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_Q).matches);
   const [sidebar, setSidebar] = useState(() => {
-    const v = localStorage.getItem('resume-builder:sidebar');
+    let v = null;
+    try { v = localStorage.getItem('resume-builder:sidebar'); } catch { /* storage blocked */ }
     return v ? v !== 'closed' : !window.matchMedia(MOBILE_Q).matches;
   });
+  const [tour, setTour] = useState(() => !tourSeen('resume-builder:tour-editor'));
   const [zoom, setZoom] = useState(1);
   const [scale, setScale] = useState(1);
   const [pages, setPages] = useState(1);
@@ -130,6 +134,12 @@ export default function ResumeEditor({ account, resumeId, initialContent, initia
     }, 650);
     return () => clearTimeout(autosaveTimer.current);
   }, [cacheKey, data, title, resumeId, saveRetry]);
+  useEffect(() => {
+    if (syncState === 'saved') return undefined;
+    const warn = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [syncState]);
   useEffect(() => { save(JD_KEY, jd); }, [jd]);
   useEffect(() => { save('resume-builder:sidebar', sidebar ? 'open' : 'closed'); }, [sidebar]);
   useEffect(() => {
@@ -185,7 +195,7 @@ export default function ResumeEditor({ account, resumeId, initialContent, initia
     setBusy(kind);
     try {
       if (kind === 'pdf') await downloadPdf(data, title);
-      else await downloadDocx(data);
+      else await downloadDocx(data, title);
     } catch (e) {
       console.error(e);
       alert(`Could not create the ${kind.toUpperCase()} file. ${kind === 'pdf' ? 'You can use Data → Print instead.' : ''}`);
@@ -206,8 +216,11 @@ export default function ResumeEditor({ account, resumeId, initialContent, initia
   const exportJson = (e) => {
     closeMenu(e);
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-    Object.assign(document.createElement('a'), { href: url, download: 'resume-data.json' }).click();
-    URL.revokeObjectURL(url);
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'resume-data.json' });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
   };
   const importJson = async (e) => {
     const f = e.target.files?.[0];
@@ -248,6 +261,7 @@ export default function ResumeEditor({ account, resumeId, initialContent, initia
           <div className="actions">
             <button className="btn icon" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
             <button className="btn icon" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
+            <ThemeToggle />
             <details className="menu">
               <summary className="btn">Data ▾</summary>
               <div className="menu-pop">
@@ -257,6 +271,7 @@ export default function ResumeEditor({ account, resumeId, initialContent, initia
                 <button onClick={exportJson}>Export backup (.json)</button>
                 <button onClick={(e) => { closeMenu(e); fileRef.current.click(); }}>Import backup (.json)</button>
                 <hr />
+                <button onClick={(e) => { closeMenu(e); setSidebar(true); setTab('content'); setTour(true); }}>Take the tour</button>
                 <button onClick={reset}>Load Puneti Hemanth Kumar Reddy template</button>
               </div>
             </details>
@@ -330,6 +345,7 @@ export default function ResumeEditor({ account, resumeId, initialContent, initia
           </section>
         </main>
       </div>
+      {tour && <Tour steps={EDITOR_TOUR} storageKey="resume-builder:tour-editor" onClose={() => setTour(false)} />}
     </AiProvider>
   );
 }

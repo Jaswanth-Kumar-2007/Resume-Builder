@@ -9,6 +9,7 @@ export default function AuthScreen({ initialMode = 'login', onBack, onAuthentica
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
   const register = mode === 'register';
 
   async function submit(event) {
@@ -44,24 +45,34 @@ export default function AuthScreen({ initialMode = 'login', onBack, onAuthentica
           {register && (
             <label className="field">
               <span>Full name</span>
-              <input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required maxLength={120} />
+              <input autoFocus autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required maxLength={120} />
             </label>
           )}
           <label className="field">
             <span>Email address</span>
-            <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} />
+            <input type="email" autoFocus={!register} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} />
           </label>
           <label className="field">
             <span>Password</span>
-            <input type="password" autoComplete={register ? 'new-password' : 'current-password'} value={password}
-              onChange={(event) => setPassword(event.target.value)} required minLength={register ? 12 : 1} maxLength={72} />
-            {register && <small className="password-note">Use at least 12 characters.</small>}
+            <span className="password-wrap">
+              <input type={show ? 'text' : 'password'} autoComplete={register ? 'new-password' : 'current-password'} value={password}
+                onChange={(event) => setPassword(event.target.value)} required minLength={register ? 12 : 1} maxLength={72} />
+              <button type="button" className="password-toggle" onClick={() => setShow(!show)} aria-pressed={show}>{show ? 'Hide' : 'Show'}</button>
+            </span>
+            {register && (
+              <small className={`password-note${password.length >= 12 ? ' good' : ''}`}>
+                {password.length >= 12 ? '✓ Strong enough length' : `Use at least 12 characters (${password.length}/12)`}
+              </small>
+            )}
           </label>
           {register && (
             <label className="field">
               <span>Confirm password</span>
-              <input type="password" autoComplete="new-password" value={confirmPassword}
+              <input type={show ? 'text' : 'password'} autoComplete="new-password" value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)} required minLength={12} maxLength={72} />
+              {confirmPassword && <small className={`password-note${confirmPassword === password ? ' good' : ' bad'}`}>
+                {confirmPassword === password ? '✓ Passwords match' : 'Passwords do not match yet'}
+              </small>}
             </label>
           )}
           {error && <p className="err" role="alert">{error}</p>}

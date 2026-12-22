@@ -67,7 +67,7 @@ export function AiProvider({ jd, children }) {
   const cfg = getAiConfig();
   const [req, setReq] = useState(null);
   const improve = useCallback((text, apply, context) => {
-    if (!cfg.enabled) { window.alert('Gemini is not configured. Add VITE_GEMINI_API_KEY to the .env file and restart the dev server.'); return; }
+    if (!cfg.enabled) { window.alert('Gemini is not configured.'); return; }
     if (!ensureConsent()) return;
     setReq({ text, apply, context });
   }, [cfg.enabled]);

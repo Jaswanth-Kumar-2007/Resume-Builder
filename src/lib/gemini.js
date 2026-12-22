@@ -1,19 +1,14 @@
 // Minimal Gemini (Google Generative Language API) client for the browser.
-// The key is read from .env (VITE_GEMINI_API_KEY) and sent only to generativelanguage.googleapis.com,
-// in a header (never in the URL).
-// NOTE: Vite embeds VITE_* variables in the built JavaScript, so anyone who can open the built site can read
-// the key. That is fine for local/personal use. For a public deployment, move the call to your own backend.
+// By default requests go through the authenticated /api/ai backend route, which holds the key
+// (GEMINI_API_KEY) server-side. A `config.key` may still be passed explicitly (used by tests).
 
 const CONSENT = 'resume-builder:gemini-consent';
 export const DEFAULT_MODEL = 'gemini-2.5-flash';
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-const env = (k) => { try { return import.meta.env?.[k] || ''; } catch { return ''; } };
-
-/** The key comes ONLY from the .env file (VITE_GEMINI_API_KEY); it is never stored by the app. */
+/** AI runs through the backend proxy; the server reports if it is not configured. */
 export function getAiConfig() {
-  const key = String(env('VITE_GEMINI_API_KEY')).trim();
-  return { key, model: String(env('VITE_GEMINI_MODEL') || DEFAULT_MODEL).trim(), enabled: !!key };
+  return { key: '', proxy: '/api/ai', model: DEFAULT_MODEL, enabled: true };
 }
 export const hasConsent = () => { try { return localStorage.getItem(CONSENT) === '1'; } catch { return false; } };
 export const giveConsent = () => { try { localStorage.setItem(CONSENT, '1'); } catch { /* ignore */ } };
@@ -38,12 +33,12 @@ function parseJson(text) {
 
 /** Calls Gemini and returns parsed JSON. */
 export async function generateJson({ system, prompt, config = getAiConfig(), fetchImpl = fetch, timeoutMs = 45000 }) {
-  if (!config.key) throw new AiError('Add your Gemini API key in AI settings first.');
+  if (!config.key && !config.proxy) throw new AiError('Gemini is not configured.');
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   let res;
   try {
-    res = await fetchImpl(`${ENDPOINT}/${encodeURIComponent(config.model)}:generateContent`, {
+    res = config.key ? await fetchImpl(`${ENDPOINT}/${encodeURIComponent(config.model)}:generateContent`, {
       method: 'POST',
       signal: ctrl.signal,
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.key },
@@ -52,15 +47,29 @@ export async function generateJson({ system, prompt, config = getAiConfig(), fet
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: { responseMimeType: 'application/json', temperature: 0.4 },
       }),
+    }) : await fetchImpl(config.proxy, {
+      method: 'POST',
+      signal: ctrl.signal,
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ system, prompt }),
     });
   } catch (e) {
     throw new AiError(e?.name === 'AbortError' ? 'Gemini took too long to answer. Try again.' : 'Could not reach Gemini. Check your internet connection.');
   } finally { clearTimeout(timer); }
 
   if (!res.ok) {
+    if (!config.key) {
+      const err = await res.json().catch(() => null);
+      throw new AiError(err?.error || 'The AI request failed. Please try again.');
+    }
     throw new AiError(HTTP_MESSAGES[res.status] || (res.status >= 500 ? 'Gemini is temporarily unavailable. Try again shortly.' : `Gemini request failed (${res.status}).`));
   }
   const body = await res.json().catch(() => null);
+  if (!config.key) {
+    if (!body?.text) throw new AiError('Gemini returned an empty answer.');
+    return parseJson(body.text);
+  }
   const cand = body?.candidates?.[0];
   const text = (cand?.content?.parts || []).map((p) => p.text || '').join('');
   if (!text) throw new AiError(body?.promptFeedback?.blockReason ? 'Gemini blocked this request.' : 'Gemini returned an empty answer.');

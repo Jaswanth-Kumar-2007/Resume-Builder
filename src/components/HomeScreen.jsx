@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import ThemeToggle from './ThemeToggle.jsx';
 
 function SelectableLine({ id, selectedLine, onSelect, className = '', children }) {
   const selected = selectedLine === id;
@@ -13,12 +14,31 @@ function SelectableLine({ id, selectedLine, onSelect, className = '', children }
 
 export default function HomeScreen({ onLogin, onSignup }) {
   const [selectedLine, setSelectedLine] = useState('');
+  const stage = useRef(null);
+  const [active, setActive] = useState(false);
+
+  // Card follows the pointer in 3D; falls back to the idle sway when the pointer leaves.
+  const tilt = (event) => {
+    const box = stage.current?.getBoundingClientRect();
+    if (!box) return;
+    const x = (event.clientX - box.left) / box.width - 0.5;
+    const y = (event.clientY - box.top) / box.height - 0.5;
+    stage.current.style.setProperty('--ry', `${(x * 24).toFixed(1)}deg`);
+    stage.current.style.setProperty('--rx', `${(-y * 18).toFixed(1)}deg`);
+    setActive(true);
+  };
+  const untilt = () => {
+    stage.current?.style.removeProperty('--ry');
+    stage.current?.style.removeProperty('--rx');
+    setActive(false);
+  };
 
   return (
     <main className="landing">
       <header className="landing-nav">
         <div className="auth-brand"><span className="logo logo-image"><img src="/hiring.png" alt="" /></span><span>Resume Builder</span></div>
         <nav className="landing-nav-actions" aria-label="Account">
+          <ThemeToggle />
           <button className="btn" onClick={onLogin}>Log in</button>
           <button className="btn primary" onClick={onSignup}>Sign up</button>
         </nav>
@@ -44,6 +64,10 @@ export default function HomeScreen({ onLogin, onSignup }) {
 
         <div className="landing-visual">
           <div className="landing-glow" aria-hidden="true" />
+          <div className={`tilt-stage${active ? ' is-active' : ''}`} ref={stage} onPointerMove={tilt} onPointerLeave={untilt}>
+          <div className="tilt-card">
+          <span className="tilt-layer l2" aria-hidden="true" />
+          <span className="tilt-layer l1" aria-hidden="true" />
           <div className="resume-preview" role="group" aria-label="Interactive sample resume. Hover or tap text to highlight it.">
             <p className="resume-preview-hint">RESUME PREVIEW <span>·</span> HOVER OR TAP A LINE</p>
             <div className="resume-preview-heading">
@@ -69,6 +93,8 @@ export default function HomeScreen({ onLogin, onSignup }) {
               <b>SKILLS</b>
               <SelectableLine id="skills" selectedLine={selectedLine} onSelect={setSelectedLine}>React · TypeScript · Python · PostgreSQL</SelectableLine>
             </div>
+          </div>
+          </div>
           </div>
           <div className="resume-float-chip ats-chip" aria-hidden="true"><span>✓</span> ATS ready</div>
           <div className="resume-float-chip saved-chip" aria-hidden="true"><span className="saved-dot" /> Changes saved</div>

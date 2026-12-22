@@ -82,6 +82,7 @@ export default function App() {
       setUser(null);
       setAuthMode('home');
       try {
+        localStorage.removeItem('resume-builder:jd');
         Object.keys(localStorage).filter((key) => key.startsWith(`resume-builder:v5:${user.id}:`))
           .forEach((key) => localStorage.removeItem(key));
       } catch {
@@ -112,6 +113,7 @@ export default function App() {
     setUser(null);
     setAuthMode('home');
     try {
+      localStorage.removeItem('resume-builder:jd');
       Object.keys(localStorage).filter((key) => key.startsWith(`resume-builder:v5:${accountId}:`))
         .forEach((key) => localStorage.removeItem(key));
     } catch (storageError) {

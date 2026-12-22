@@ -1,6 +1,8 @@
 import { json } from './http.js';
 
 const routes = new Map([
+  ['/api/ai', '/api/ai.js'],
+  ['/api/auth/account', '/api/auth/account.js'],
   ['/api/auth/login', '/api/auth/login.js'],
   ['/api/auth/logout', '/api/auth/logout.js'],
   ['/api/auth/me', '/api/auth/me.js'],

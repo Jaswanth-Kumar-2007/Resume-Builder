@@ -58,7 +58,7 @@ export default function JobMatch({ data, jd, setJd, addSkill }) {
         </button>
       </div>
       {!cfg.enabled && (
-        <p className="muted small-note">AI is off. Add <code>VITE_GEMINI_API_KEY=your_key</code> to the <code>.env</code> file and restart <code>npm run dev</code>. The keyword match below works without it.</p>
+        <p className="muted small-note">AI is off. Set <code>GEMINI_API_KEY</code> in the server environment. The keyword match below works without it.</p>
       )}
       {error && <p className="err">{error}</p>}
 

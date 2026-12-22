@@ -33,7 +33,7 @@ export async function downloadPdf(data, resumeName) {
   save(await pdfBlob(data), exportFileName(data, 'pdf', resumeName));
 }
 
-export async function downloadDocx(data) {
+export async function downloadDocx(data, resumeName) {
   const { docxBlob } = await import('./docx.js');
-  save(await docxBlob(data), exportFileName(data, 'docx'));
+  save(await docxBlob(data), exportFileName(data, 'docx', resumeName));
 }
