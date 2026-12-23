@@ -64,6 +64,7 @@ input:focus, textarea:focus, select:focus { outline: 3px solid #e0e2ff; border-c
 .job-card { border-radius: 14px; background: #fff; border-color: var(--line); }
 .job-card:hover { border-color: #c7caff; box-shadow: var(--shadow-md); }
 .job-source-jobicy { background: var(--accent-soft); color: var(--accent-d); }
+.job-source-radar { background: var(--accent-soft); color: var(--accent-d); }
 .job-tags span { background: var(--accent-soft); color: var(--accent-d); }
 .job-open-link { color: var(--accent-d); }
 .job-assistant-toggle, .job-chat-header { background: var(--grad); }

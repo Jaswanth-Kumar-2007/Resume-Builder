@@ -80,7 +80,7 @@ export default function JobSearchPanel() {
         {jobs.map((job) => (
           <article className="job-card" key={job.id}>
             <div className="job-card-top">
-              <span className={`job-source ${job.source === 'Jobicy' ? 'job-source-jobicy' : ''}`}>{job.source}</span>
+              <span className={`job-source ${job.source === 'Jobicy' ? 'job-source-jobicy' : job.source === 'Job Radar' ? 'job-source-radar' : ''}`}>{job.source}</span>
               {job.remote && <span className="job-remote">Remote</span>}
             </div>
             <h4>{job.title}</h4>
@@ -89,6 +89,7 @@ export default function JobSearchPanel() {
             <div className="job-meta">
               {job.type && <span>{job.type}</span>}
               {job.salary && <span>{job.salary}</span>}
+              {job.deadline && <span>Closes {new Date(job.deadline).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>}
               {postedLabel(job.postedAt) && <span>{postedLabel(job.postedAt)}</span>}
             </div>
             {job.tags.length > 0 && (
@@ -101,7 +102,7 @@ export default function JobSearchPanel() {
         ))}
       </div>
       <p className="jobs-attribution">
-        Job listings are provided by <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a> and{' '}
+        Job listings are provided by <a href="https://job-radar-lilac.vercel.app/" target="_blank" rel="noopener noreferrer">Job Radar</a> (official company career pages), <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a> and{' '}
         <a href="https://www.arbeitnow.com/" target="_blank" rel="noopener noreferrer">Arbeitnow</a>. Always confirm details on the original listing.
       </p>
     </section>

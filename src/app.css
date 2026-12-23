@@ -415,6 +415,7 @@ code { background: #eef0f5; padding: 1px 5px; border-radius: 4px; font-size: 12p
 .job-card-top { display: flex; align-items: center; gap: 7px; }
 .job-source, .job-remote { padding: 4px 8px; border-radius: 99px; background: #fff2df; color: #9c5700; font-size: 10px; font-weight: 750; }
 .job-source-jobicy { background: #e9eaff; color: #5040bc; }
+.job-source-radar { background: #dff5e8; color: #17714a; }
 .job-remote { background: #e5f7ef; color: #24804e; }
 .job-card h4 { margin: 12px 0 5px; font-size: 15px; line-height: 1.35; }
 .job-company { margin: 0; color: #5e687b; font-size: 12px; }

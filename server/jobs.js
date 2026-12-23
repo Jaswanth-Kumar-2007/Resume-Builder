@@ -75,6 +75,36 @@ export function normalizeArbeitnow(raw) {
   };
 }
 
+/** Job Radar (https://job-radar-lilac.vercel.app): official career-page jobs from ~2,000 companies, with real deadlines and salaries when published. */
+const jobRadarBase = () => (process.env.JOB_RADAR_URL || 'https://job-radar-lilac.vercel.app').replace(/\/+$/, '');
+
+export function normalizeJobRadar(raw) {
+  const url = secureUrl(raw?.url);
+  if (!raw || !url || !raw.title || !raw.id) return null;
+  const pay = raw.salary && raw.salary.disclosed
+    ? `${Number(raw.salary.min).toLocaleString()}–${Number(raw.salary.max).toLocaleString()}${raw.salary.currency ? ` ${plainText(raw.salary.currency, 8)}` : ''}${raw.salary.period && raw.salary.period !== 'year' ? ` / ${plainText(raw.salary.period, 8)}` : ''}`
+    : '';
+  const deadline = isoDate(raw.deadline);
+  const type = [raw.employmentType, raw.workMode].filter(Boolean).map((value) => plainText(value, 30).replace(/_/g, ' ')).join(', ');
+  const skills = asArray(raw.skills).map((value) => plainText(value, 40)).filter(Boolean);
+  return {
+    id: `jobradar:${plainText(raw.id, 200)}`,
+    title: plainText(raw.title, 160),
+    company: plainText(raw.company?.name, 100),
+    location: plainText(raw.location, 100) || (raw.remote ? 'Remote' : 'Location not listed'),
+    remote: raw.remote === true || raw.workMode === 'remote',
+    type,
+    salary: pay,
+    summary: [raw.level ? `${plainText(raw.level, 20)} level` : '', skills.length ? `Skills: ${skills.slice(0, 8).join(', ')}` : '', deadline ? `Apply by ${deadline.slice(0, 10)}` : '']
+      .filter(Boolean).join(' · '),
+    url,
+    source: 'Job Radar',
+    postedAt: isoDate(raw.postedAt || raw.discoveredAt),
+    deadline,
+    tags: [...skills, ...asArray(raw.company?.categories).map((value) => plainText(value, 20))].filter(Boolean).slice(0, 8),
+  };
+}
+
 function matches(job, query, location) {
   const searchable = [job.title, job.company, job.location, job.summary, ...job.tags].join(' ').toLowerCase();
   const terms = query.toLowerCase().split(/\s+/).filter((term) => term.length > 1);
@@ -105,12 +135,27 @@ export async function searchJobs({ query = '', location = '' } = {}) {
   const firstTerm = cleanQuery.split(/\s+/)[0];
   if (firstTerm.length >= 2) jobicyUrl.searchParams.set('tag', firstTerm);
 
+  const radarUrl = new URL(`${jobRadarBase()}/api/v1/jobs`);
+  radarUrl.searchParams.set('limit', '40');
+  radarUrl.searchParams.set('sort', 'newest');
+  if (cleanQuery) radarUrl.searchParams.set('q', cleanQuery);
+  if (cleanLocation.toLowerCase() === 'remote') radarUrl.searchParams.set('remote', '1');
+  else if (cleanLocation) radarUrl.searchParams.set('location', cleanLocation);
+
   const results = await Promise.allSettled([
     fetchJson(jobicyUrl),
     fetchJson('https://www.arbeitnow.com/api/job-board-api?page=1'),
+    fetchJson(radarUrl),
   ]);
   const jobs = [];
   const warnings = [];
+
+  // Job Radar goes first so that, when the same opening is on several sources, the company's own listing wins.
+  if (results[2].status === 'fulfilled') {
+    jobs.push(...(Array.isArray(results[2].value?.data) ? results[2].value.data : []).map(normalizeJobRadar).filter(Boolean));
+  } else {
+    warnings.push('Job Radar is temporarily unavailable.');
+  }
 
   if (results[0].status === 'fulfilled') {
     jobs.push(...(Array.isArray(results[0].value?.jobs) ? results[0].value.jobs : [])
@@ -124,17 +169,19 @@ export async function searchJobs({ query = '', location = '' } = {}) {
   } else {
     warnings.push('Arbeitnow is temporarily unavailable.');
   }
-  if (warnings.length === 2) throw new Error('Both job providers are temporarily unavailable. Please try again later.');
+  if (warnings.length === 3) throw new Error('The job providers are temporarily unavailable. Please try again later.');
 
   const unique = new Map();
-  jobs.filter((job) => matches(job, cleanQuery, cleanLocation))
+  jobs.filter((job) => job.source === 'Job Radar' || matches(job, cleanQuery, cleanLocation))
     .forEach((job) => {
       const key = `${job.title.toLowerCase()}|${job.company.toLowerCase()}`;
       if (!unique.has(key)) unique.set(key, job);
     });
+  // Job Radar results first (newest first), then the other providers (newest first).
+  const rank = (job) => (job.source === 'Job Radar' ? 0 : 1);
   const filtered = [...unique.values()]
-    .sort((a, b) => (Date.parse(b.postedAt || '') || 0) - (Date.parse(a.postedAt || '') || 0))
-    .slice(0, 24);
+    .sort((a, b) => rank(a) - rank(b) || (Date.parse(b.postedAt || '') || 0) - (Date.parse(a.postedAt || '') || 0))
+    .slice(0, 30);
   const value = { jobs: filtered, warnings };
   if (cache.size > 100) cache.delete(cache.keys().next().value);
   cache.set(cacheKey, { value, expiresAt: Date.now() + CACHE_MS });

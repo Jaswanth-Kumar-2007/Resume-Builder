@@ -9,7 +9,7 @@ import { defaultResume, starterResume } from './model.js';
 import { cleanResume } from '../../server/resume.js';
 import { authError } from '../../server/authError.js';
 import { assertSessionConfig } from '../../server/session.js';
-import { normalizeArbeitnow, normalizeJobicy } from '../../server/jobs.js';
+import { normalizeArbeitnow, normalizeJobicy, normalizeJobRadar } from '../../server/jobs.js';
 import { exportFileName } from './exporters.jsx';
 import registerHandler from '../../api/auth/register.js';
 import jobsHandler from '../../api/jobs.js';
@@ -295,5 +295,23 @@ describe('gemini client', () => {
     const f = vi.fn().mockResolvedValue(okResp({ options: [{ text: ' Built **X** ', why: 'clear' }, { text: '' }, 7] }));
     const out = await improveBullet({ text: 't' }, { config: cfg, fetchImpl: f });
     expect(out).toEqual([{ text: 'Built **X**', why: 'clear' }]);
+  });
+});
+
+describe('Job Radar listings', () => {
+  it('normalizes a Job Radar job with salary, deadline and skills', () => {
+    const job = normalizeJobRadar({
+      id: 'greenhouse:stripe:123', title: 'Backend Engineer', company: { key: 'stripe', name: 'Stripe', categories: ['fintech'] },
+      skills: ['Go', 'SQL'], level: 'mid', location: 'Bengaluru', remote: false, url: 'https://boards.greenhouse.io/stripe/jobs/123',
+      postedAt: '2026-12-20T00:00:00.000Z', deadline: '2027-01-15T00:00:00.000Z', employmentType: 'full_time', workMode: 'hybrid',
+      salary: { min: 2000000, max: 3000000, currency: 'INR', period: 'year', disclosed: true },
+    });
+    expect(job).toMatchObject({ id: 'jobradar:greenhouse:stripe:123', company: 'Stripe', source: 'Job Radar', type: 'full time, hybrid', remote: false });
+    expect(job.salary).toContain('INR');
+    expect(job.summary).toContain('Apply by 2027-01-15');
+    expect(job.tags).toEqual(['Go', 'SQL', 'fintech']);
+  });
+  it('drops listings without a secure url', () => {
+    expect(normalizeJobRadar({ id: 'x', title: 'T', url: 'http://example.com' })).toBeNull();
   });
 });
