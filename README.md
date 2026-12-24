@@ -1,4 +1,42 @@
-# Resume Builder (React + Vite + Vercel Functions)
+<p align="center"><img src="docs/banner.svg" alt="Resume Builder" width="100%"></p>
+
+<h1 align="center">Resume Builder</h1>
+
+<p align="center">
+  Build a resume by clicking on the page itself. Check it against ATS rules, match it to a job description, and export a real-text PDF or a Word file.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB" alt="React 19">
+  <img src="https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white" alt="Vite">
+  <img src="https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white" alt="Vercel">
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white" alt="Prisma">
+  <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT license">
+</p>
+
+## Tech stack
+
+| Layer | What it uses |
+|---|---|
+| **Interface** | React 19, Vite, plain CSS. Drag and drop with dnd-kit. Fonts from Fontsource (Computer Modern serif). |
+| **Backend** | Vercel serverless Node functions in `api/` (Node 24), no Express server. Validation with Zod. |
+| **Database** | PostgreSQL through Prisma 7 and the `pg` adapter. Users and resumes (flexible JSON content). |
+| **Accounts** | bcrypt password hashes, signed HTTP-only SameSite cookie sessions with `jose`. |
+| **Export** | `@react-pdf/renderer` for ATS-safe text PDFs, `docx` for Word files. |
+| **AI (optional)** | Google Gemini: bullet rewrites, job keyword extraction, tailoring tips, full review, job assistant. Resume text is never sent to the job assistant. |
+| **Jobs** | The open [Job Radar](https://github.com/Jaswanth-Kumar-2007/Job-Radar) API for company career-page jobs. |
+| **Tests** | Vitest. |
+
+## Features
+
+- Edit anywhere on the live resume, undo and redo, drag to reorder sections, entries and bullets.
+- ATS checks: placeholders, dates, contact format, weak wording, duplicates, page count, skills coverage.
+- Job match: paste a job description to see covered and missing keywords.
+- PDF with real text, or Word (.docx), in one click.
+- Accounts with resumes saved to PostgreSQL, plus a local per-account cache.
+
+## Run it
 
 ```
 npm install

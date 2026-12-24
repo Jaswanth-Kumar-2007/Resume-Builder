@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="Resume Builder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563EB"/><stop offset="1" stop-color="#0B1B4D"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#E8EEFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="360" rx="28" fill="url(#bg)"/>
+  <circle cx="1080" cy="30" r="150" fill="#ffffff" opacity="0.06"/>
+  <circle cx="120" cy="340" r="120" fill="#ffffff" opacity="0.05"/>
+  <!-- logo tile -->
+  <rect x="70" y="78" width="104" height="104" rx="30" fill="#ffffff"/>
+  <path d="M104 108h36l14 14v44a6 6 0 0 1-6 6h-44a6 6 0 0 1-6-6v-52a6 6 0 0 1 6-6z" fill="#2563EB"/>
+  <path d="M140 108v14h14" fill="#93B4FF"/>
+  <rect x="108" y="134" width="38" height="5" rx="2.5" fill="#fff"/><rect x="108" y="146" width="38" height="5" rx="2.5" fill="#fff"/><rect x="108" y="158" width="24" height="5" rx="2.5" fill="#fff"/>
+  <text x="70" y="250" font-family="Arial, Helvetica, sans-serif" font-size="62" font-weight="800" fill="#ffffff">Resume Builder</text>
+  <text x="72" y="292" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#CFE0FF">Edit in place, check ATS, match a job, export PDF or Word.</text>
+  <!-- resume pages -->
+  <g transform="translate(780 40) rotate(-5 120 150)">
+    <rect width="230" height="300" rx="14" fill="url(#paper)" stroke="#ffffff" stroke-opacity="0.6"/>
+    <rect x="22" y="24" width="110" height="12" rx="6" fill="#1D4ED8"/>
+    <rect x="22" y="46" width="150" height="6" rx="3" fill="#94A3B8"/>
+    <rect x="22" y="76" width="70" height="8" rx="4" fill="#1D4ED8"/>
+    <rect x="22" y="94" width="186" height="5" rx="2.5" fill="#CBD5E1"/><rect x="22" y="106" width="170" height="5" rx="2.5" fill="#CBD5E1"/><rect x="22" y="118" width="178" height="5" rx="2.5" fill="#CBD5E1"/>
+    <rect x="22" y="146" width="70" height="8" rx="4" fill="#1D4ED8"/>
+    <rect x="22" y="164" width="186" height="5" rx="2.5" fill="#CBD5E1"/><rect x="22" y="176" width="160" height="5" rx="2.5" fill="#CBD5E1"/><rect x="22" y="188" width="176" height="5" rx="2.5" fill="#CBD5E1"/>
+    <rect x="22" y="216" width="70" height="8" rx="4" fill="#1D4ED8"/>
+    <rect x="22" y="234" width="64" height="18" rx="9" fill="#DBEAFE"/><rect x="94" y="234" width="64" height="18" rx="9" fill="#DBEAFE"/><rect x="166" y="234" width="42" height="18" rx="9" fill="#DBEAFE"/>
+  </g>
+  <g transform="translate(990 70)">
+    <rect width="140" height="110" rx="18" fill="#ffffff" opacity="0.14" stroke="#fff" stroke-opacity="0.4"/>
+    <text x="70" y="52" font-family="Arial, sans-serif" font-size="40" font-weight="800" fill="#fff" text-anchor="middle">ATS</text>
+    <text x="70" y="82" font-family="Arial, sans-serif" font-size="16" fill="#CFE0FF" text-anchor="middle">checks passed</text>
+  </g>
+  <g transform="translate(1010 205)">
+    <rect width="110" height="46" rx="23" fill="#ffffff"/>
+    <text x="55" y="30" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#1D4ED8" text-anchor="middle">PDF · DOCX</text>
+  </g>
+</svg>
