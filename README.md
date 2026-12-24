@@ -47,3 +47,7 @@ The hiring icon is served from `public/hiring.png`. The resume image kept for lo
 ## Code map
 `src/lib/` model, checks (ATS), match (job matcher), gemini, sanitize, history (undo), blocks/docx/exporters ·
 `src/pdf/` PDF document · `src/components/` Resume (preview + inline edit), Editor, JobMatch, AiContext, ErrorBoundary · `src/App.jsx` shell.
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Jaswanth Kumar.
